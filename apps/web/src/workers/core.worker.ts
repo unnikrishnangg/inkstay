@@ -6,6 +6,7 @@
 import {
   addPageNumbers,
   addWatermark,
+  compressPdf,
   cropPages,
   deletePages,
   extractPages,
@@ -20,7 +21,9 @@ import {
   splitPdf,
   ToolError,
   writeProperties,
+  type CompressionLevel,
   type DocumentProperties,
+  type ImageCodec,
   type ImageInput,
   type ImagesToPdfOptions,
   type Margins,
@@ -110,6 +113,46 @@ async function asEmbeddable(buffer: ArrayBuffer, index: number): Promise<ImageIn
   }
 }
 
+/** Pixel count above which an image is kept as it is, to stay within memory on phones. */
+const MAX_DECODE_PIXELS = 40_000_000;
+
+/** Re-encodes images with the browser's own decoder and canvas: no image library needed. */
+const browserCodec: ImageCodec = async (image, { maxSide, quality }) => {
+  if (image.width * image.height > MAX_DECODE_PIXELS) return null;
+  let source: ImageBitmap;
+  if (image.kind === 'jpeg') {
+    source = await createImageBitmap(
+      new Blob([image.bytes as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' }),
+    );
+  } else {
+    const { width, height, components, bytes: pixels } = image;
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let p = 0, q = 0; p < width * height; p++, q += components) {
+      const r = pixels[q] ?? 0;
+      rgba[p * 4] = r;
+      rgba[p * 4 + 1] = components === 3 ? (pixels[q + 1] ?? 0) : r;
+      rgba[p * 4 + 2] = components === 3 ? (pixels[q + 2] ?? 0) : r;
+      rgba[p * 4 + 3] = 255;
+    }
+    source = await createImageBitmap(new ImageData(rgba, width, height));
+  }
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+  const width = Math.max(1, Math.round(image.width * scale));
+  const height = Math.max(1, Math.round(image.height * scale));
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.fillStyle = '#ffffff'; // JPEG has no transparency.
+  context.fillRect(0, 0, width, height);
+  context.drawImage(source, 0, 0, width, height);
+  source.close();
+  const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), width, height };
+};
+
+export type CompressToolResult =
+  { readonly ok: true; readonly bytes: Uint8Array; readonly imagesChanged: number } | Failure;
+
 const api = {
   async inspect(buffer: ArrayBuffer): Promise<InspectResult> {
     try {
@@ -143,6 +186,15 @@ const api = {
   async readProperties(buffer: ArrayBuffer): Promise<PropertiesResult> {
     try {
       return { ok: true, properties: await readProperties(bytes(buffer)) };
+    } catch (error) {
+      return failure(error);
+    }
+  },
+
+  async compress(buffer: ArrayBuffer, level: CompressionLevel): Promise<CompressToolResult> {
+    try {
+      const result = await compressPdf(bytes(buffer), level, browserCodec);
+      return transfer({ ok: true, ...result }, [result.bytes.buffer]);
     } catch (error) {
       return failure(error);
     }

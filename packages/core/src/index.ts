@@ -41,3 +41,11 @@ export {
 } from './images';
 export { canUseStandardFont } from './text';
 export * from './ranges';
+export {
+  compressPdf,
+  type CompressionLevel,
+  type CompressResult,
+  type EncodedImage,
+  type ImageCodec,
+  type SourceImage,
+} from './compress';

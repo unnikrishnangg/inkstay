@@ -27,20 +27,20 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 
 ## Tools
 
-| Group           | Tools                                                                | Status     |
-| --------------- | -------------------------------------------------------------------- | ---------- |
-| Organise        | Merge, split, extract pages, delete pages, rotate, crop              | ✅ Working |
-| Organise        | Reorder by dragging page previews                                    | Building   |
-| Convert         | Images → PDF (JPG, PNG, WebP, GIF; phone photos the right way up)    | ✅ Working |
-| Convert         | PDF → images                                                         | Building   |
-| Fill & Sign     | Flatten a filled-in form                                             | ✅ Working |
-| Fill & Sign     | Form fields, free text, ✓/✗ marks, dates, signatures, saved profiles | Building   |
-| Page details    | Watermark, page numbers, document properties                         | ✅ Working |
-| Security        | Protect with a password, unlock (when you know the password)         | Building   |
-| Optimise        | Compress, repair                                                     | Building   |
-| Edit & annotate | Text, shapes, highlights, freehand, images, whiteout-and-replace     | Later      |
-| Advanced        | Redact, compare, OCR (make scans searchable), scan with camera       | Later      |
-| Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates      | Designed   |
+| Group           | Tools                                                                     | Status     |
+| --------------- | ------------------------------------------------------------------------- | ---------- |
+| Organise        | Merge, split, extract, delete, reorder (drag page previews), rotate, crop | ✅ Working |
+| Convert         | Images → PDF (JPG, PNG, WebP, GIF; phone photos the right way up)         | ✅ Working |
+| Convert         | PDF → images (PNG or JPG, up to 300 dpi)                                  | ✅ Working |
+| Fill & Sign     | Flatten a filled-in form                                                  | ✅ Working |
+| Fill & Sign     | Form fields, free text, ✓/✗ marks, dates, signatures, saved profiles      | Building   |
+| Page details    | Watermark, page numbers, document properties                              | ✅ Working |
+| Security        | Protect with a password, unlock (when you know the password)              | Building   |
+| Optimise        | Compress (photos and scans scaled down; text stays sharp)                 | ✅ Working |
+| Optimise        | Repair                                                                    | Building   |
+| Edit & annotate | Text, shapes, highlights, freehand, images, whiteout-and-replace          | Later      |
+| Advanced        | Redact, compare, OCR (make scans searchable), scan with camera            | Later      |
+| Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates           | Designed   |
 
 Tools that copy pages into a new file (split, extract, delete) make sure nothing from the pages
 you left out is hidden inside the new file. Bookmarks aren't carried over by these tools yet.

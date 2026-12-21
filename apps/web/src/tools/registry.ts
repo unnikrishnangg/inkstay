@@ -104,10 +104,11 @@ export const TOOLS: readonly ToolInfo[] = [
   {
     id: 'reorder',
     name: 'Reorder pages',
-    summary: 'Drag pages into a new order.',
+    summary: 'Drag page previews into a new order.',
     group: 'organise',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./reorder/ReorderTool')),
   },
   {
     id: 'rotate',
@@ -143,7 +144,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Save each page as a PNG or JPG.',
     group: 'convert',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./pdf-to-images/PdfToImagesTool')),
   },
 
   {
@@ -206,7 +208,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Make a PDF smaller to email or upload.',
     group: 'optimise',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./compress/CompressTool')),
   },
   {
     id: 'repair',

@@ -11,7 +11,7 @@ test('home page explains the promise and lists the tools', async ({ page }) => {
   );
   await expect(page.getByRole('heading', { level: 3, name: 'Organise' })).toBeVisible();
   await expect(page.getByText('Merge', { exact: true })).toBeVisible();
-  await expect(page.getByText('Coming in 0.1').first()).toBeVisible();
+  await expect(page.getByText('Open merge')).toBeVisible();
 });
 
 test('reading a PDF shows what is inside it, using the core worker', async ({ page }) => {

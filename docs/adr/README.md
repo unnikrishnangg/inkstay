@@ -13,6 +13,7 @@ a new record, rather than by editing the old one.
 | [0005](0005-hosting-and-csp.md)            | Static hosting on GitHub Pages, CSP as a promise | Accepted |
 | [0006](0006-toolchain.md)                  | Toolchain versions                               | Accepted |
 | [0007](0007-scope-local-pdf-toolbox.md)    | Scope: a full PDF toolbox, entirely local        | Accepted |
+| [0008](0008-rendering-with-pdfjs.md)       | Rendering pages with PDF.js                      | Accepted |
 
 New record: copy the format of an existing one (Context → Decision → Consequences), number
 it next, and add it to this table in the same PR as the change it describes.
