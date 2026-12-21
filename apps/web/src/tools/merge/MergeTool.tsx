@@ -1,0 +1,190 @@
+import { useRef, useState } from 'react';
+import { FilePicker } from '../../components/FilePicker';
+import { formatBytes } from '../../components/FileSummary';
+import { downloadPdf } from '../../download';
+import { inspectFile, mergeFiles } from '../../workers/core-client';
+import { problemMessage } from '../messages';
+
+interface Item {
+  readonly id: number;
+  readonly file: File;
+  /** null while counting; a string when the file can't be used. */
+  readonly pages: number | null;
+  readonly problem?: string;
+}
+
+type Status =
+  | { readonly kind: 'idle' }
+  | { readonly kind: 'merging' }
+  | { readonly kind: 'done'; readonly bytes: Uint8Array; readonly pages: number }
+  | { readonly kind: 'failed'; readonly message: string };
+
+const OUTPUT_NAME = 'merged.pdf';
+
+export default function MergeTool() {
+  const [items, setItems] = useState<readonly Item[]>([]);
+  const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const nextId = useRef(1);
+
+  function update(id: number, change: Partial<Item>) {
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
+  }
+
+  function add(files: File[]) {
+    setStatus({ kind: 'idle' });
+    const added = files.map((file) => ({ id: nextId.current++, file, pages: null }));
+    setItems((current) => [...current, ...added]);
+    for (const item of added) {
+      void inspectFile(item.file).then((result) => {
+        if (!result.ok) return update(item.id, { problem: problemMessage(result.reason) });
+        if (result.summary.isEncrypted) {
+          return update(item.id, { problem: problemMessage('encrypted') });
+        }
+        update(item.id, { pages: result.summary.pageCount });
+      });
+    }
+  }
+
+  function move(index: number, by: -1 | 1) {
+    setStatus({ kind: 'idle' });
+    setItems((current) => {
+      const target = index + by;
+      const item = current[index];
+      if (!item || target < 0 || target >= current.length) return current;
+      const next = current.filter((_, i) => i !== index);
+      next.splice(target, 0, item);
+      return next;
+    });
+  }
+
+  function remove(id: number) {
+    setStatus({ kind: 'idle' });
+    setItems((current) => current.filter((item) => item.id !== id));
+  }
+
+  async function merge() {
+    setStatus({ kind: 'merging' });
+    const result = await mergeFiles(items.map((item) => item.file));
+    if (!result.ok) {
+      const file = result.fileIndex === undefined ? undefined : items[result.fileIndex]?.file;
+      const message = problemMessage(result.reason);
+      setStatus({ kind: 'failed', message: file ? `${file.name}: ${message}` : message });
+      return;
+    }
+    downloadPdf(result.bytes, OUTPUT_NAME);
+    setStatus({ kind: 'done', bytes: result.bytes, pages: totalPages });
+  }
+
+  const ready = items.length >= 2 && items.every((item) => item.pages !== null && !item.problem);
+  const totalPages = items.reduce((sum, item) => sum + (item.pages ?? 0), 0);
+
+  return (
+    <>
+      <FilePicker
+        accept="application/pdf,.pdf"
+        multiple
+        dropPrompt="Drop PDFs here, or"
+        chooseLabel="choose files"
+        hint="Add two or more PDFs. They’re combined in this tab and never uploaded."
+        onFiles={add}
+      />
+
+      {items.length > 0 && (
+        <section className="merge" aria-labelledby="merge-order">
+          <h2 id="merge-order" className="merge__title">
+            Order
+          </h2>
+          <p className="merge__help">The merged PDF follows this order, top to bottom.</p>
+          <ol className="merge__list">
+            {items.map((item, index) => (
+              <li
+                key={item.id}
+                className="merge__item"
+                data-problem={item.problem ? '' : undefined}
+              >
+                <div className="merge__file">
+                  <span className="merge__name">{item.file.name}</span>
+                  <span className="merge__meta">
+                    {item.problem ??
+                      (item.pages === null
+                        ? 'Counting pages…'
+                        : `${item.pages} page${item.pages === 1 ? '' : 's'}, ${formatBytes(item.file.size)}`)}
+                  </span>
+                </div>
+                <div className="merge__actions">
+                  <button
+                    type="button"
+                    className="quiet-button"
+                    onClick={() => move(index, -1)}
+                    disabled={index === 0}
+                    aria-label={`Move ${item.file.name} up`}
+                  >
+                    Up
+                  </button>
+                  <button
+                    type="button"
+                    className="quiet-button"
+                    onClick={() => move(index, 1)}
+                    disabled={index === items.length - 1}
+                    aria-label={`Move ${item.file.name} down`}
+                  >
+                    Down
+                  </button>
+                  <button
+                    type="button"
+                    className="quiet-button"
+                    onClick={() => remove(item.id)}
+                    aria-label={`Remove ${item.file.name}`}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="merge__run">
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => void merge()}
+              disabled={!ready || status.kind === 'merging'}
+            >
+              {status.kind === 'merging' ? 'Merging…' : `Merge ${items.length} PDFs`}
+            </button>
+            {items.length < 2 && <p className="merge__note">Add at least one more PDF.</p>}
+            {items.some((item) => item.problem) && (
+              <p className="merge__note">Remove the files marked ⚠ to continue.</p>
+            )}
+          </div>
+        </section>
+      )}
+
+      <div role="status" aria-live="polite" className="merge__status">
+        {status.kind === 'done' && (
+          <div className="summary">
+            <p className="summary__name">
+              Merged into {OUTPUT_NAME}{' '}
+              <span className="summary__size">
+                ({status.pages} pages, {formatBytes(status.bytes.length)})
+              </span>
+            </p>
+            <p className="summary__next">It’s in your downloads folder.</p>
+            <button
+              type="button"
+              className="quiet-button"
+              onClick={() => downloadPdf(status.bytes, OUTPUT_NAME)}
+            >
+              Download again
+            </button>
+          </div>
+        )}
+        {status.kind === 'failed' && (
+          <div className="summary summary--error">
+            <p>{status.message}</p>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

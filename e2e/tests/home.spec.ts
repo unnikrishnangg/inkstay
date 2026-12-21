@@ -64,8 +64,11 @@ test('keyboard users can skip to the tools and reach the file picker', async ({ 
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
 
-  await page.keyboard.press('Tab'); // "Files stay on this device"
-  await page.keyboard.press('Tab'); // the file input
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Inkstay' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Files stay on this device' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('choose a file')).toBeFocused();
 });
 

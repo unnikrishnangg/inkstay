@@ -27,17 +27,17 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 
 ## Tools
 
-| Group           | Tools                                                                         | Status   |
-| --------------- | ----------------------------------------------------------------------------- | -------- |
-| Organise        | Merge, split, extract pages, delete pages, reorder, rotate, crop              | Planned  |
-| Convert         | Images → PDF, PDF → images                                                    | Planned  |
-| Fill & Sign     | Form fields, free text, ✓/✗ marks, dates, signatures, flatten, saved profiles | Planned  |
-| Edit & annotate | Text, shapes, highlights, freehand, images, whiteout-and-replace              | Planned  |
-| Page furniture  | Watermark, page numbers, metadata                                             | Planned  |
-| Security        | Protect with a password, unlock (when you know the password)                  | Planned  |
-| Optimise        | Compress, repair                                                              | Planned  |
-| Advanced        | Redact, compare, OCR (make scans searchable), scan with camera                | Later    |
-| Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates               | Designed |
+| Group           | Tools                                                                            | Status   |
+| --------------- | -------------------------------------------------------------------------------- | -------- |
+| Organise        | **Merge (available)**, split, extract pages, delete pages, reorder, rotate, crop | Building |
+| Convert         | Images → PDF, PDF → images                                                       | Planned  |
+| Fill & Sign     | Form fields, free text, ✓/✗ marks, dates, signatures, flatten, saved profiles    | Planned  |
+| Edit & annotate | Text, shapes, highlights, freehand, images, whiteout-and-replace                 | Planned  |
+| Page furniture  | Watermark, page numbers, metadata                                                | Planned  |
+| Security        | Protect with a password, unlock (when you know the password)                     | Planned  |
+| Optimise        | Compress, repair                                                                 | Planned  |
+| Advanced        | Redact, compare, OCR (make scans searchable), scan with camera                   | Later    |
+| Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates                  | Designed |
 
 **Not planned, because it can't be done well without a server or would break the privacy
 promise:** Word/Excel/PowerPoint conversion, web page → PDF, editing existing text in place

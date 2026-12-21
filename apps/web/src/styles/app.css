@@ -101,6 +101,8 @@ main > section,
 
 /* The wordmark is a signature: the page's one piece of motion writes it in, once. */
 .wordmark {
+  display: inline-block;
+  text-decoration: none;
   font-family: var(--font-signature);
   font-size: 2.75rem;
   line-height: 1;
@@ -350,6 +352,205 @@ main > section,
   padding-top: var(--space-2);
   font-size: var(--step--1);
   color: var(--ink-soft);
+}
+
+/* An available tool: the whole box is the link, marked with the pen's ink. */
+.field[data-status='available'] {
+  padding: 0;
+  border-left: 4px solid var(--royal);
+}
+
+.field__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.field__link:hover {
+  background: var(--royal-wash);
+}
+
+.field__link:focus-visible {
+  outline-offset: -3px;
+}
+
+.field[data-status='available'] .field__status {
+  color: var(--royal);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Buttons ---------- */
+
+.primary-button,
+.quiet-button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-field);
+}
+
+.primary-button {
+  padding: var(--space-3) var(--space-5);
+  background: var(--royal);
+  color: var(--sheet);
+  border: 2px solid var(--royal);
+  font-weight: 650;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--royal) 85%, var(--ink));
+}
+
+.quiet-button {
+  padding: var(--space-1) var(--space-3);
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.quiet-button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.primary-button:disabled,
+.quiet-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ---------- Tool pages ---------- */
+
+.tool {
+  padding-block: var(--space-6) var(--space-7);
+}
+
+.tool__back {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.tool__back::before {
+  content: '← ';
+}
+
+.tool__title {
+  margin-top: var(--space-4);
+  font-size: var(--step-3);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.tool__lede {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.tool .drop {
+  margin-top: var(--space-6);
+}
+
+.merge {
+  max-width: 52rem;
+  margin-top: var(--space-6);
+}
+
+.merge__title {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.merge__help {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.merge__list {
+  margin-top: var(--space-4);
+  padding: 0;
+  list-style: none;
+  counter-reset: merge;
+  border-top: 2px solid var(--ink);
+}
+
+.merge__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  counter-increment: merge;
+}
+
+.merge__item::before {
+  content: counter(merge);
+  min-width: 1.5rem;
+  font-weight: 700;
+  color: var(--royal);
+}
+
+.merge__file {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 12rem;
+}
+
+.merge__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.merge__meta {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.merge__item[data-problem] .merge__meta {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.merge__item[data-problem] .merge__meta::before {
+  content: '⚠ ';
+}
+
+.merge__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.merge__run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.merge__note {
+  color: var(--ink-soft);
+}
+
+.merge__status:not(:empty) {
+  max-width: 52rem;
+  margin-top: var(--space-5);
+}
+
+.merge__status .quiet-button {
+  margin-top: var(--space-4);
 }
 
 /* ---------- Check it yourself ---------- */

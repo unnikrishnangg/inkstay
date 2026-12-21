@@ -5,5 +5,15 @@
  * Keeping every import behind this file means switching libraries is a one-file change,
  * and ESLint stops other files from importing the library directly.
  */
-export { PDFDocument, PDFName, degrees } from '@cantoo/pdf-lib';
+export {
+  EncryptedPDFError,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFObjectCopier,
+  PDFRef,
+  PDFString,
+  degrees,
+} from '@cantoo/pdf-lib';
 export type { PDFPage } from '@cantoo/pdf-lib';

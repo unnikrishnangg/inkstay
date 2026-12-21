@@ -1,3 +1,4 @@
+import { toolHref } from '../router';
 import { TOOL_GROUPS, toolsInGroup, type ToolInfo } from '../tools/registry';
 
 /** The tool list, laid out like the sections of a paper form. */
@@ -27,12 +28,23 @@ export function ToolDirectory() {
 }
 
 function ToolField({ tool }: { readonly tool: ToolInfo }) {
+  if (tool.status === 'available') {
+    return (
+      <li className="field" data-status="available">
+        <a className="field__link" href={toolHref(tool.id)}>
+          <span className="field__name">{tool.name}</span>
+          <span className="field__summary">{tool.summary}</span>
+          <span className="field__status">Open {tool.name.toLowerCase()}</span>
+        </a>
+      </li>
+    );
+  }
   // Planned tools are plain list items, not disabled buttons: nothing here pretends to be clickable.
   return (
     <li className="field" data-status={tool.status}>
       <span className="field__name">{tool.name}</span>
       <span className="field__summary">{tool.summary}</span>
-      {tool.status === 'planned' && <span className="field__status">Coming in {tool.release}</span>}
+      <span className="field__status">Coming in {tool.release}</span>
     </li>
   );
 }

@@ -14,6 +14,8 @@ export type ToolGroupId =
   | 'optimise'
   | 'advanced';
 
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+
 export type Release = '0.1' | '0.2' | '0.3' | '1.x';
 
 export interface ToolGroup {
@@ -29,6 +31,8 @@ export interface ToolInfo {
   readonly group: ToolGroupId;
   readonly release: Release;
   readonly status: 'available' | 'planned';
+  /** The tool's page, a separate chunk loaded only when opened. Present when available. */
+  readonly page?: LazyExoticComponent<ComponentType>;
 }
 
 export const TOOL_GROUPS: readonly ToolGroup[] = [
@@ -66,7 +70,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Combine several PDFs into one, in the order you choose.',
     group: 'organise',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./merge/MergeTool')),
   },
   {
     id: 'split',
@@ -235,6 +240,10 @@ export const TOOLS: readonly ToolInfo[] = [
     status: 'planned',
   },
 ];
+
+export function findTool(id: string): ToolInfo | undefined {
+  return TOOLS.find((tool) => tool.id === id);
+}
 
 export function toolsInGroup(group: ToolGroupId): readonly ToolInfo[] {
   return TOOLS.filter((tool) => tool.group === group);

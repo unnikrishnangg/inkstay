@@ -1,5 +1,5 @@
 import { transfer, wrap, type Remote } from 'comlink';
-import type { CoreWorkerApi, InspectResult } from './core.worker';
+import type { CoreWorkerApi, InspectResult, ToolResult } from './core.worker';
 
 let core: Remote<CoreWorkerApi> | undefined;
 
@@ -21,4 +21,10 @@ export async function inspectFile(file: File): Promise<InspectResult> {
   return getCore().inspect(transfer(buffer, [buffer]));
 }
 
-export type { InspectResult };
+/** Merges the files, in order, in the worker. */
+export async function mergeFiles(files: readonly File[]): Promise<ToolResult> {
+  const buffers = await Promise.all(files.map((file) => file.arrayBuffer()));
+  return getCore().merge(transfer(buffers, buffers));
+}
+
+export type { InspectResult, ToolResult };

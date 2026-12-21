@@ -37,3 +37,30 @@ export async function pdfWithMarker(): Promise<FilePayload> {
     buffer: Buffer.from(await doc.save({ useObjectStreams: false })),
   };
 }
+
+/** Pages of distinct widths, so the merged order can be read back. */
+export async function pagesOfWidth(name: string, ...widths: number[]): Promise<FilePayload> {
+  const doc = await PDFDocument.create();
+  for (const width of widths) doc.addPage([width, 800]);
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+}
+
+export async function formWithField(
+  name: string,
+  field: string,
+  value: string,
+): Promise<FilePayload> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage();
+  const text = doc.getForm().createTextField(field);
+  text.addToPage(page, { x: 50, y: 700, width: 200, height: 20 });
+  text.setText(value);
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+}
+
+export async function passwordProtected(name: string): Promise<FilePayload> {
+  const doc = await PDFDocument.create();
+  doc.addPage();
+  doc.encrypt({ userPassword: 'secret', ownerPassword: 'owner' });
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+}
