@@ -1,0 +1,53 @@
+/*
+ * Inkstay design tokens.
+ * The vocabulary of a paper form: blue-black ink on cool paper, royal-blue fountain-pen ink
+ * for the one thing you act on, and green only for "this stays on your device".
+ */
+:root {
+  --paper: #eef2f6;
+  --sheet: #fbfcfd;
+  --ink: #16223b;
+  --ink-soft: #4a5672;
+  --royal: #2d46c8;
+  --royal-wash: #e1e7f8;
+  --rule: #c3ccda;
+  --local: #1f7a55;
+
+  --font-text: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif;
+  --font-signature: 'Mrs Saint Delafield', cursive;
+
+  /* Type scale: a perfect fourth (1.333) from a 17px base. */
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.4167rem;
+  --step-2: 1.8889rem;
+  --step-3: clamp(2.2rem, 1.4rem + 3.4vw, 3.9rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+  --space-8: 5.5rem;
+
+  --measure: 34rem;
+  --page: 74rem;
+  --radius-field: 2px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1626;
+    --sheet: #151f36;
+    --ink: #e6ebf5;
+    --ink-soft: #a9b4cc;
+    --royal: #93a5ff;
+    --royal-wash: #1f2c52;
+    --rule: #33405f;
+    --local: #5cc79a;
+  }
+}

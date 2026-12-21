@@ -1,0 +1,448 @@
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--space-5);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: var(--royal);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--royal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead__inner,
+main > section,
+.colophon {
+  width: min(100% - 2 * var(--space-5), var(--page));
+  margin-inline: auto;
+}
+
+.masthead__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* The wordmark is a signature: the page's one piece of motion writes it in, once. */
+.wordmark {
+  font-family: var(--font-signature);
+  font-size: 2.75rem;
+  line-height: 1;
+  padding-block: 0.1em 0.05em;
+  padding-inline-end: 0.2em;
+  color: var(--ink);
+  animation: sign 1.4s cubic-bezier(0.45, 0.05, 0.3, 1) 0.15s both;
+}
+
+@keyframes sign {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.local-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.local-badge:hover {
+  text-decoration: underline;
+}
+
+.local-badge__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--local);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--local) 22%, transparent);
+}
+
+/* ---------- Intro and the signature-line drop zone ---------- */
+
+.intro {
+  padding-block: var(--space-8) var(--space-7);
+}
+
+.intro__title {
+  max-width: 17ch;
+  font-size: var(--step-3);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.intro__lede {
+  max-width: var(--measure);
+  margin-top: var(--space-5);
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.drop {
+  max-width: 52rem;
+  margin-top: var(--space-7);
+}
+
+.drop__line {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  min-height: 6.5rem;
+  padding: var(--space-6) var(--space-4) var(--space-3);
+  border-bottom: 2px solid var(--ink);
+  font-size: var(--step-1);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.drop__line[data-dragging] {
+  background: var(--royal-wash);
+  border-bottom-color: var(--royal);
+}
+
+.drop__mark {
+  margin-inline-end: var(--space-3);
+  font-size: var(--step-2);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--royal);
+}
+
+.drop__prompt {
+  color: var(--ink);
+}
+
+.drop__choose {
+  color: var(--royal);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.drop__choose:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* The real control is the visually hidden input; show its focus on the visible label. */
+.drop__line:has(input:focus-visible) .drop__choose {
+  outline: 3px solid var(--royal);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.drop__hint {
+  margin-top: var(--space-3);
+  padding-inline-start: var(--space-4);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.drop__result:not(:empty) {
+  margin-top: var(--space-5);
+}
+
+.reading {
+  color: var(--ink-soft);
+}
+
+.summary {
+  padding: var(--space-5);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--local);
+  border-radius: var(--radius-field);
+}
+
+.summary--error {
+  border-left-color: var(--ink);
+}
+
+.summary__name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.summary__size {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.summary__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.fact dt {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.fact dd {
+  font-weight: 600;
+}
+
+.summary__next,
+.summary__note {
+  margin-top: var(--space-4);
+  max-width: var(--measure);
+  color: var(--ink-soft);
+}
+
+/* ---------- Tool directory: sections of a form ---------- */
+
+.directory {
+  padding-block: var(--space-7);
+}
+
+.directory__title {
+  font-size: var(--step-2);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--ink);
+}
+
+.group__name {
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.group__summary {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.group__tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0;
+  /* Room for the boxes' overlapping 1px borders, so shared edges stay single lines. */
+  padding: 1px 0 0 1px;
+  list-style: none;
+}
+
+/* Each tool is a box on the form: label in the corner, the entry below. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 7.5rem;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  margin: -1px 0 0 -1px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+
+.field__name {
+  font-weight: 650;
+}
+
+.field__summary {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+.field__status {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------- Check it yourself ---------- */
+
+.check {
+  padding-block: var(--space-7);
+}
+
+.check__title {
+  font-size: var(--step-2);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.check__lede,
+.check__note {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+}
+
+.check__note {
+  color: var(--ink-soft);
+}
+
+.check__steps {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  padding-inline-start: 1.4em;
+}
+
+.check__steps li + li {
+  margin-top: var(--space-2);
+}
+
+.check__steps li::marker {
+  font-weight: 700;
+  color: var(--royal);
+}
+
+/* ---------- Colophon ---------- */
+
+.colophon {
+  padding-block: var(--space-5) var(--space-7);
+  border-top: 1px solid var(--rule);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 44rem) {
+  .intro {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .wordmark {
+    font-size: 2.25rem;
+  }
+
+  .group {
+    grid-template-columns: 1fr;
+  }
+
+  .drop__line {
+    padding-inline: var(--space-2);
+  }
+
+  .field {
+    min-height: 0;
+  }
+}
+
+/* Touch screens can't drag files in, so the line becomes a plain "Choose a file". */
+@media (pointer: coarse) {
+  .drop__prompt {
+    display: none;
+  }
+
+  .drop__choose {
+    display: inline-block;
+  }
+
+  .drop__choose::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark {
+    animation: none;
+  }
+
+  .drop__line {
+    transition: none;
+  }
+}

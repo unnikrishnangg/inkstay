@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+*.local
+.DS_Store
+playwright-report/
+test-results/
+.vite/
+
+# Secrets and local settings: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+.idea/

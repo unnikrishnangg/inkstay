@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Core runs in a web worker and in Node: no DOM types on purpose.
+    // Using `document` or `window` here is a compile error, by design.
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  },
+  "include": ["src"]
+}
