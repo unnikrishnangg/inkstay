@@ -221,7 +221,7 @@ test('every tool on the home page opens a working page', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('.field__link');
   const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
-  expect(hrefs.length).toBeGreaterThanOrEqual(20);
+  expect(hrefs.length).toBeGreaterThanOrEqual(21);
   for (const href of hrefs) {
     await page.goto(`/${href}`);
     await expect(page.locator('.tool')).toBeVisible();

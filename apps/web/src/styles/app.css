@@ -1280,3 +1280,14 @@ textarea.field-input {
   border-radius: var(--radius-field);
   object-fit: contain;
 }
+
+.item[data-kind='redact'] {
+  background: #000000;
+}
+
+.redact-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}

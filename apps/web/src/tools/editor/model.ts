@@ -10,7 +10,8 @@ export type ItemTool =
   | 'image'
   | 'highlight'
   | 'rectangle'
-  | 'whiteout';
+  | 'whiteout'
+  | 'redact';
 
 /** An item while it's being edited. Positions are page points as the reader sees the page. */
 export type EditorItem = Placement & { readonly id: number } & (
@@ -22,7 +23,7 @@ export type EditorItem = Placement & { readonly id: number } & (
         readonly url: string;
         readonly label: string;
       }
-    | { readonly kind: 'check' | 'cross' | 'highlight' | 'rectangle' | 'whiteout' }
+    | { readonly kind: 'check' | 'cross' | 'highlight' | 'rectangle' | 'whiteout' | 'redact' }
   );
 
 export const TOOL_LABELS: Record<ItemTool, string> = {
@@ -35,6 +36,7 @@ export const TOOL_LABELS: Record<ItemTool, string> = {
   highlight: 'Highlight',
   rectangle: 'Box',
   whiteout: 'White-out',
+  redact: 'Redact',
 };
 
 export function describeItem(item: EditorItem): string {
@@ -53,11 +55,13 @@ export function describeItem(item: EditorItem): string {
       return 'Box';
     case 'whiteout':
       return 'White-out';
+    case 'redact':
+      return 'Redaction';
   }
 }
 
 /** The plain data the worker needs, without the editor's ids and preview URLs. */
-export function toEditItem(item: EditorItem): EditItem {
+export function toEditItem(item: EditorItem): EditItem | null {
   const { page, x, y, width, height } = item;
   const at = { page, x, y, width, height };
   switch (item.kind) {
@@ -65,6 +69,8 @@ export function toEditItem(item: EditorItem): EditItem {
       return { ...at, kind: 'text', text: item.text, size: item.size };
     case 'image':
       return { ...at, kind: 'image', bytes: item.bytes, format: item.format };
+    case 'redact':
+      return null; // Redactions are burned into the page image instead.
     default:
       return { ...at, kind: item.kind };
   }

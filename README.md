@@ -38,7 +38,8 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 | Optimise        | Compress (photos and scans scaled down; text stays sharp)                                                                 | ✅ Working |
 | Optimise        | Repair (recovers the pages of damaged or cut-off files)                                                                   | ✅ Working |
 | Edit & annotate | Text in any script, highlights, boxes, pictures, white-out                                                                | ✅ Working |
-| Advanced        | Redact, compare, OCR (make scans searchable), scan with camera                                                            | Later      |
+| Advanced        | Redact (removes the text, not just covers it; find and redact), scan with the camera                                      | ✅ Working |
+| Advanced        | Compare two versions, OCR (make scans searchable)                                                                         | Building   |
 | Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates                                                           | Designed   |
 
 Tools that copy pages into a new file (split, extract, delete) make sure nothing from the pages

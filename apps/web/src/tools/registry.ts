@@ -231,7 +231,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Permanently remove text and images, not just cover them.',
     group: 'advanced',
     release: '1.x',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./redact/RedactTool')),
   },
   {
     id: 'compare',

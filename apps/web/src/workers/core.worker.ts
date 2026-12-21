@@ -8,6 +8,7 @@ import {
   addWatermark,
   applyEdits,
   readFormFields,
+  redactPages,
   compressPdf,
   createQpdf,
   protectPdf,
@@ -30,6 +31,8 @@ import {
   type CompressionLevel,
   type DocumentProperties,
   type EditRequest,
+  type FlattenedPage,
+  type RedactOptions,
   type FieldInfo,
   type ImageCodec,
   type ImageInput,
@@ -252,6 +255,9 @@ const api = {
 
   applyEdits: (buffer: ArrayBuffer, request: EditRequest) =>
     runTool(() => applyEdits(bytes(buffer), request)),
+
+  redact: (buffer: ArrayBuffer, pages: FlattenedPage[], options: RedactOptions) =>
+    runTool(() => redactPages(bytes(buffer), pages, options)),
 
   imagesToPdf: (buffers: ArrayBuffer[], options: ImagesToPdfOptions) =>
     runTool(async () =>

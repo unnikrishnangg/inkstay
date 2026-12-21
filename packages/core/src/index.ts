@@ -71,3 +71,4 @@ export {
   type FieldWidget,
   type Placement,
 } from './edit';
+export { redactPages, type FlattenedPage, type RedactOptions } from './redact';

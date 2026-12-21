@@ -1,9 +1,11 @@
 import type { FieldInfo, PdfSummary } from '@inkstay/core';
 import { canUseStandardFont } from '@inkstay/core/text';
 import { useEffect, useRef, useState } from 'react';
+import { renderPage } from '../../pdf/pdfjs';
 import { usePdfDocument } from '../../pdf/usePdfDocument';
 import { bytesOf, getCore } from '../../workers/core-client';
 import { failureMessage } from '../messages';
+import { TextField } from '../shared/Choice';
 import { RunAction, pdfOutput, type RunOutcome } from '../shared/RunAction';
 import { outputName } from '../shared/outcome';
 import { textAsImage } from './drawing';
@@ -11,7 +13,7 @@ import { EditorPage, type PageInfo } from './EditorPage';
 import { TOOL_LABELS, toEditItem, type EditorItem, type ItemTool, type NewItem } from './model';
 import { SignatureDialog, type Signature } from './SignatureDialog';
 
-export type EditorMode = 'fill' | 'annotate';
+export type EditorMode = 'fill' | 'annotate' | 'redact';
 
 const TOOLS: Record<EditorMode, readonly ItemTool[]> = {
   fill: ['text', 'date', 'check', 'cross', 'signature'],
@@ -26,10 +28,11 @@ const TOOLS: Record<EditorMode, readonly ItemTool[]> = {
     'cross',
     'date',
   ],
+  redact: ['redact'],
 };
 
 /** Tools that stay selected after placing, for ticking many boxes in a row. */
-const REPEATING = new Set<ItemTool>(['check', 'cross']);
+const REPEATING = new Set<ItemTool>(['check', 'cross', 'redact']);
 
 interface Props {
   readonly file: File;
@@ -63,6 +66,8 @@ export function PageEditor({ file, summary, mode }: Props) {
     name: string;
   } | null>(null);
   const [flatten, setFlatten] = useState(false);
+  const [scrub, setScrub] = useState(true);
+  const [query, setQuery] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const [width, setWidth] = useState(800);
   const container = useRef<HTMLDivElement>(null);
@@ -88,6 +93,7 @@ export function PageEditor({ file, summary, mode }: Props) {
   }, [view]);
 
   useEffect(() => {
+    if (mode === 'redact') return; // Fields on redacted pages are removed, not filled.
     let current = true;
     void (async () => {
       const result = await getCore().readFields(await bytesOf(file));
@@ -96,7 +102,7 @@ export function PageEditor({ file, summary, mode }: Props) {
     return () => {
       current = false;
     };
-  }, [file]);
+  }, [file, mode]);
 
   useEffect(() => {
     const element = container.current;
@@ -227,7 +233,125 @@ export function PageEditor({ file, summary, mode }: Props) {
     if (next === 'image' && !picture) picker.current?.click();
   }
 
+  /** Mark every place the text appears, using the positions PDF.js reports for the text. */
+  async function findAndMark() {
+    const wanted = query.trim().toLowerCase();
+    if (!wanted) return;
+    const marks: NewItem[] = [];
+    // Measure text with the font PDF.js reports, so a box covers exactly the matching letters
+    // in proportional fonts; an average letter width misses the edges of the match.
+    const measure = document.createElement('canvas').getContext('2d');
+    for (const [index, info] of pages.entries()) {
+      const viewport = info.proxy.getViewport({ scale: 1, rotation: info.proxy.rotate });
+      const content = await info.proxy.getTextContent();
+      for (const entry of content.items) {
+        if (!('str' in entry) || !entry.str) continue;
+        const text = entry.str.toLowerCase();
+        const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = entry.transform as number[];
+        const run = Math.hypot(a, b) || 1;
+        const [dx, dy] = [a / run, b / run];
+        const [nx, ny] = [-dy, dx];
+        const lineHeight = Math.hypot(c, d) || entry.height || 10;
+        const family = content.styles[entry.fontName]?.fontFamily ?? 'sans-serif';
+        if (measure) measure.font = `100px ${family}`;
+        const widthOf = (part: string) => measure?.measureText(part).width ?? part.length;
+        const whole = widthOf(entry.str) || 1;
+        // A safety margin: better to cover a little more than to leave an edge showing.
+        const pad = lineHeight * 0.25;
+        for (
+          let at = text.indexOf(wanted);
+          at !== -1;
+          at = text.indexOf(wanted, at + wanted.length)
+        ) {
+          const start = (widthOf(entry.str.slice(0, at)) / whole) * entry.width - pad;
+          const length =
+            (widthOf(entry.str.slice(at, at + wanted.length)) / whole) * entry.width + 2 * pad;
+          const corners = [
+            [start, -0.3 * lineHeight],
+            [start + length, -0.3 * lineHeight],
+            [start + length, 1.05 * lineHeight],
+            [start, 1.05 * lineHeight],
+          ].map(
+            ([along = 0, up = 0]) =>
+              viewport.convertToViewportPoint(
+                e + dx * along + nx * up,
+                f + dy * along + ny * up,
+              ) as number[],
+          );
+          const xs = corners.map((p) => p[0] ?? 0);
+          const ys = corners.map((p) => p[1] ?? 0);
+          const top = Math.min(...ys);
+          const bottom = Math.max(...ys);
+          marks.push({
+            page: index,
+            kind: 'redact',
+            x: Math.min(...xs),
+            y: info.height - bottom,
+            width: Math.max(...xs) - Math.min(...xs),
+            height: bottom - top,
+          });
+        }
+      }
+    }
+    setItems((all) => [
+      ...all,
+      ...marks.map((m) => ({ ...m, id: nextId.current++ }) as EditorItem),
+    ]);
+    setAnnouncement(
+      marks.length === 0
+        ? `“${query.trim()}” wasn’t found. Scanned pages have no text to search; mark them by hand.`
+        : `Marked ${marks.length} place${marks.length === 1 ? '' : 's'}. Check each box before saving.`,
+    );
+  }
+
+  async function saveRedacted(): Promise<RunOutcome> {
+    const byPage = new Map<number, EditorItem[]>();
+    for (const item of items) {
+      if (item.kind === 'redact') byPage.set(item.page, [...(byPage.get(item.page) ?? []), item]);
+    }
+    const flattened = [];
+    for (const [index, boxes] of byPage) {
+      const info = pages[index];
+      if (!info) continue;
+      // About 200 dpi, capped so the canvas stays within what phones can draw.
+      const scale = Math.min(200 / 72, Math.sqrt(16_000_000 / (info.width * info.height)));
+      const canvas = document.createElement('canvas');
+      await renderPage(info.proxy, canvas, { scale });
+      const context = canvas.getContext('2d');
+      if (!context) continue;
+      const sx = canvas.width / info.width;
+      const sy = canvas.height / info.height;
+      context.fillStyle = '#000000';
+      for (const box of boxes) {
+        context.fillRect(
+          box.x * sx,
+          (info.height - box.y - box.height) * sy,
+          box.width * sx,
+          box.height * sy,
+        );
+      }
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
+      if (!blob) continue;
+      flattened.push({
+        page: index,
+        image: new Uint8Array(await blob.arrayBuffer()),
+        format: 'jpeg' as const,
+        width: info.width,
+        height: info.height,
+      });
+    }
+    const result = await getCore().redact(await bytesOf(file), flattened, {
+      removeHiddenInformation: scrub,
+    });
+    if (!result.ok) return { ok: false, message: failureMessage(result) };
+    return {
+      ok: true,
+      output: pdfOutput(result.bytes, outputName(file, 'redacted'), summary.pageCount),
+    };
+  }
+
   async function save(): Promise<RunOutcome> {
+    if (mode === 'redact') return saveRedacted();
     const prepared = await Promise.all(
       items
         .filter((item) => item.kind !== 'text' || item.text.trim() !== '')
@@ -249,9 +373,10 @@ export function PageEditor({ file, summary, mode }: Props) {
           return toEditItem(item);
         }),
     );
+    const drawable = prepared.filter((item): item is NonNullable<typeof item> => item !== null);
     const result = await getCore().applyEdits(await bytesOf(file), {
       fields: values,
-      items: prepared,
+      items: drawable,
       flatten,
     });
     if (!result.ok) return { ok: false, message: failureMessage(result) };
@@ -316,6 +441,25 @@ export function PageEditor({ file, summary, mode }: Props) {
           ' White-out covers what’s underneath; the covered text is still in the file. Use Redact to remove it.'}
       </p>
 
+      {mode === 'redact' && (
+        <div className="redact-find">
+          <TextField
+            label="Find and redact"
+            value={query}
+            onChange={setQuery}
+            hint="Marks every place this text appears. Check the boxes before saving."
+          />
+          <button
+            type="button"
+            className="quiet-button"
+            disabled={!query.trim() || pages.length === 0}
+            onClick={() => void findAndMark()}
+          >
+            Mark every match
+          </button>
+        </div>
+      )}
+
       <div className="editor-pages" ref={container}>
         {view.state === 'loading' || (view.state === 'ready' && pages.length === 0) ? (
           <p className="reading">Drawing the pages…</p>
@@ -378,6 +522,25 @@ export function PageEditor({ file, summary, mode }: Props) {
       />
 
       <div className="editor-save">
+        {mode === 'redact' && (
+          <>
+            <p className="options__note">
+              Redacted pages are saved as pictures with the marked areas blacked out, and their
+              text, links and form fields are removed from the file. Text on those pages can’t be
+              selected afterwards.
+            </p>
+            <label className="choice__option">
+              <input
+                type="checkbox"
+                checked={scrub}
+                onChange={(e) => setScrub(e.currentTarget.checked)}
+              />
+              <span>
+                Also remove hidden information: document properties, bookmarks, attachments
+              </span>
+            </label>
+          </>
+        )}
         {mode === 'fill' && fillable > 0 && (
           <label className="choice__option">
             <input

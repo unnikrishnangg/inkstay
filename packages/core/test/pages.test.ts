@@ -47,6 +47,15 @@ describe('extractPages', () => {
     expect(await widths(extracted)).toEqual([100]);
   });
 
+  it('leaves out the values of fields that were only on the other pages', async () => {
+    // "name" (value Alice) is only on page 1; extract page 2.
+    const extracted = await extractPages(await crossLinked(), [1]);
+    const text = new TextDecoder('latin1').decode(extracted).toLowerCase();
+    const utf16 = [...'Alice'].map((c) => `00${c.charCodeAt(0).toString(16)}`).join('');
+    expect(text).not.toContain(utf16);
+    expect(await textFields(extracted)).toEqual({});
+  });
+
   it('keeps fields on the chosen pages fillable', async () => {
     const extracted = await extractPages(await crossLinked(), [0]);
 

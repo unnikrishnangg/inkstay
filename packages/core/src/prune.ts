@@ -93,6 +93,63 @@ export function dropUnusedObjects(doc: PDFDocument): void {
     }
   }
 
+  dropEmptyFields(doc);
+  deleteUnreachable(doc);
+}
+
+/**
+ * A form field whose widgets were all removed has nothing on any page, but it still holds its
+ * value. Remove such fields from the form, so the value leaves the file with them.
+ */
+function dropEmptyFields(doc: PDFDocument): void {
+  const form = doc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
+  const fields = form?.lookupMaybe(PDFName.of('Fields'), PDFArray);
+  if (!fields) return;
+
+  const prune = (list: PDFArray, depth: number): void => {
+    for (let i = list.size() - 1; i >= 0; i--) {
+      const entry = list.get(i);
+      const field = doc.context.lookup(entry);
+      if (!(field instanceof PDFDict)) {
+        list.remove(i);
+        continue;
+      }
+      if (field.get(PDFName.of('Subtype')) === PDFName.of('Widget')) continue; // On a page.
+      const kids = field.lookupMaybe(PDFName.of('Kids'), PDFArray);
+      if (kids && depth < 32) prune(kids, depth + 1);
+      if (!kids || kids.size() === 0) list.remove(i);
+    }
+  };
+  prune(fields, 0);
+}
+
+/** Delete every object that nothing reachable from the document's trailer refers to. */
+function deleteUnreachable(doc: PDFDocument): void {
+  const context = doc.context;
+  const reached = new Set<string>();
+  const queue: PDFObject[] = [];
+  const visit = (object: PDFObject | undefined) => {
+    if (object instanceof PDFRef) {
+      const key = object.toString();
+      if (reached.has(key)) return;
+      reached.add(key);
+      const target = context.lookup(object);
+      if (target) queue.push(target);
+    } else if (object) {
+      queue.push(object);
+    }
+  };
+  const { Root, Info, Encrypt } = context.trailerInfo;
+  visit(Root);
+  visit(Info);
+  visit(Encrypt);
+  while (queue.length > 0) {
+    const object = queue.pop();
+    const container = object instanceof PDFStream ? object.dict : object;
+    if (container instanceof PDFDict) for (const [, value] of container.entries()) visit(value);
+    else if (container instanceof PDFArray)
+      for (let i = 0; i < container.size(); i++) visit(container.get(i));
+  }
   for (const [ref] of context.enumerateIndirectObjects()) {
     if (!reached.has(ref.toString())) context.delete(ref);
   }
