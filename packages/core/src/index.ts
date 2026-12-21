@@ -61,3 +61,13 @@ export {
   type QpdfRun,
 } from './security';
 export { repairPdf, type RepairResult } from './repair';
+export {
+  applyEdits,
+  readFormFields,
+  type EditItem,
+  type EditRequest,
+  type FieldInfo,
+  type FieldKind,
+  type FieldWidget,
+  type Placement,
+} from './edit';

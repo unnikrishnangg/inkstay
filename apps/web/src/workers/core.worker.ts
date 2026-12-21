@@ -6,6 +6,8 @@
 import {
   addPageNumbers,
   addWatermark,
+  applyEdits,
+  readFormFields,
   compressPdf,
   createQpdf,
   protectPdf,
@@ -27,6 +29,8 @@ import {
   writeProperties,
   type CompressionLevel,
   type DocumentProperties,
+  type EditRequest,
+  type FieldInfo,
   type ImageCodec,
   type ImageInput,
   type ImagesToPdfOptions,
@@ -172,6 +176,8 @@ async function getQpdf(): Promise<Qpdf> {
   return qpdf;
 }
 
+export type FieldsResult = { readonly ok: true; readonly fields: FieldInfo[] } | Failure;
+
 export type RepairToolResult =
   { readonly ok: true; readonly bytes: Uint8Array; readonly pages: number } | Failure;
 
@@ -235,6 +241,17 @@ const api = {
       return failure(error);
     }
   },
+
+  async readFields(buffer: ArrayBuffer): Promise<FieldsResult> {
+    try {
+      return { ok: true, fields: await readFormFields(bytes(buffer)) };
+    } catch (error) {
+      return failure(error);
+    }
+  },
+
+  applyEdits: (buffer: ArrayBuffer, request: EditRequest) =>
+    runTool(() => applyEdits(bytes(buffer), request)),
 
   imagesToPdf: (buffers: ArrayBuffer[], options: ImagesToPdfOptions) =>
     runTool(async () =>

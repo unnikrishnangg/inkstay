@@ -53,7 +53,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Fill in forms, add text, ticks, dates and your signature.',
     group: 'fill-sign',
     release: '0.2',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./fill-sign/FillSignTool')),
   },
   {
     id: 'flatten',
@@ -151,10 +152,11 @@ export const TOOLS: readonly ToolInfo[] = [
   {
     id: 'annotate',
     name: 'Edit & annotate',
-    summary: 'Add text, shapes, highlights and images, or white out and retype text.',
+    summary: 'Add text, highlights, boxes, pictures and white-out to any page.',
     group: 'edit',
     release: '1.x',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./annotate/AnnotateTool')),
   },
 
   {

@@ -956,3 +956,309 @@ main > section,
   cursor: not-allowed;
   opacity: 0.35;
 }
+
+/* ---------- Page editor (Fill & sign, Edit & annotate) ---------- */
+
+/* The editor needs room: let it use the page's full width. */
+.workspace:has(.editor-pages) {
+  max-width: none;
+}
+
+.editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.editor-toolbar .quiet-button,
+.sign-dialog .toolbar .quiet-button {
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+}
+
+.quiet-button[aria-pressed='true'] {
+  background: var(--royal);
+  border-color: var(--royal);
+  color: var(--sheet);
+}
+
+.editor-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 900px;
+}
+
+.editor-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.editor-page__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+}
+
+.editor-page__number {
+  font-size: var(--step--1);
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.editor-page__sheet {
+  position: relative;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 6px 18px -8px rgb(22 34 59 / 0.35);
+}
+
+.editor-page__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.editor-page__overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.editor-page__overlay[data-placing] {
+  cursor: crosshair;
+}
+
+/* Form fields: a soft royal wash, like the shaded boxes of a paper form. */
+.field-input {
+  position: absolute;
+  margin: 0;
+  padding: 0 0.2em;
+  color: #0f1733;
+  font-family: var(--font-text);
+  background: rgb(45 70 200 / 0.1);
+  border: 0;
+  border-bottom: 1px solid rgb(45 70 200 / 0.55);
+  border-radius: 0;
+}
+
+textarea.field-input {
+  resize: none;
+  line-height: 1.2;
+}
+
+.field-input:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 1px;
+  background: rgb(45 70 200 / 0.16);
+}
+
+.field-input--mark {
+  accent-color: var(--royal);
+  border: 0;
+  cursor: pointer;
+}
+
+.field-input--sign {
+  font-weight: 650;
+  font-size: 0.8rem;
+  color: var(--royal);
+  border: 1px dashed var(--royal);
+  cursor: pointer;
+}
+
+/* Placed items */
+.item {
+  position: absolute;
+  touch-action: none;
+  cursor: move;
+  outline: 1px dashed transparent;
+}
+
+.item:hover,
+.item[data-selected] {
+  outline-color: var(--royal);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 2px;
+}
+
+.item__text {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  resize: none;
+  color: #0f1733;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.15;
+  background: rgb(255 255 255 / 0.01);
+  border: 0;
+  cursor: text;
+}
+
+.item__text:focus-visible {
+  outline: none;
+}
+
+.item__grip {
+  position: absolute;
+  top: -0.9rem;
+  left: -0.1rem;
+  width: 1.6rem;
+  height: 0.8rem;
+  background: var(--royal);
+  border-radius: 3px 3px 0 0;
+  cursor: move;
+  opacity: 0;
+}
+
+.item:hover .item__grip,
+.item[data-selected] .item__grip {
+  opacity: 1;
+}
+
+.item__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.item__mark {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #0f1733;
+  stroke-width: 0.12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.item[data-kind='highlight'] {
+  background: rgb(255 235 51 / 0.4);
+}
+
+.item[data-kind='rectangle'] {
+  border: 1.5px solid rgb(204 26 26);
+}
+
+.item[data-kind='whiteout'] {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.item__resize {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: var(--sheet);
+  border: 2px solid var(--royal);
+  border-radius: 50%;
+  cursor: nwse-resize;
+}
+
+.editor-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+/* Signature dialog */
+.sign-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-field);
+}
+
+.sign-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sign-dialog::backdrop {
+  background: rgb(22 34 59 / 0.45);
+}
+
+.sign-dialog__title {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.sign-dialog__preview {
+  min-height: 4.5rem;
+  font-family: var(--font-signature);
+  font-size: 3.2rem;
+  line-height: 1.4;
+  color: #0f1733;
+  overflow-wrap: anywhere;
+}
+
+.sign-dialog__pad {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3;
+  margin-bottom: var(--space-2);
+  background: #ffffff;
+  border-bottom: 2px solid var(--ink);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sign-dialog__saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.sign-dialog__saved-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sign-dialog__saved-use {
+  padding: var(--space-2);
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-field);
+  cursor: pointer;
+}
+
+.sign-dialog__saved-use img {
+  display: block;
+  height: 2.5rem;
+}
