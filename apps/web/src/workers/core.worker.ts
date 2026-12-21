@@ -5,6 +5,7 @@
  */
 import {
   addPageNumbers,
+  addTextLayer,
   addWatermark,
   applyEdits,
   readFormFields,
@@ -40,6 +41,7 @@ import {
   type Margins,
   type PageNumberOptions,
   type PdfLoadErrorReason,
+  type RecognisedPage,
   type PdfSummary,
   type ProtectOptions,
   type Qpdf,
@@ -179,6 +181,15 @@ async function getQpdf(): Promise<Qpdf> {
   return qpdf;
 }
 
+export type TextLayerToolResult =
+  | {
+      readonly ok: true;
+      readonly bytes: Uint8Array;
+      readonly words: number;
+      readonly skipped: number;
+    }
+  | Failure;
+
 export type FieldsResult = { readonly ok: true; readonly fields: FieldInfo[] } | Failure;
 
 export type RepairToolResult =
@@ -258,6 +269,15 @@ const api = {
 
   redact: (buffer: ArrayBuffer, pages: FlattenedPage[], options: RedactOptions) =>
     runTool(() => redactPages(bytes(buffer), pages, options)),
+
+  async addTextLayer(buffer: ArrayBuffer, pages: RecognisedPage[]): Promise<TextLayerToolResult> {
+    try {
+      const result = await addTextLayer(bytes(buffer), pages);
+      return transfer({ ok: true, ...result }, [result.bytes.buffer]);
+    } catch (error) {
+      return failure(error);
+    }
+  },
 
   imagesToPdf: (buffers: ArrayBuffer[], options: ImagesToPdfOptions) =>
     runTool(async () =>

@@ -40,7 +40,7 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 | Edit & annotate | Text in any script, highlights, boxes, pictures, white-out                                                                | ✅ Working |
 | Advanced        | Redact (removes the text, not just covers it; find and redact), scan with the camera                                      | ✅ Working |
 | Advanced        | Compare two versions (changes highlighted on the page, and word by word)                                                  | ✅ Working |
-| Advanced        | OCR (make scans searchable)                                                                                               | Building   |
+| Advanced        | OCR: make scanned pages searchable (English; runs in the browser)                                                         | ✅ Working |
 | Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates                                                           | Designed   |
 
 Tools that copy pages into a new file (split, extract, delete) make sure nothing from the pages
@@ -53,14 +53,12 @@ it from the file.
 
 ## Roadmap
 
-| Release | Contents                                                                                   |
-| ------- | ------------------------------------------------------------------------------------------ |
-| 0.1     | Foundations ✅ · app shell ✅ · page tools ✅ · page details ✅ · images → PDF ✅ · viewer |
-| 0.2     | Fill & Sign                                                                                |
-| 0.3     | Protect/unlock, compress, repair                                                           |
-| 1.0     | Profiles and auto-fill, offline install, accessibility audit, performance pass             |
-| 1.x     | Edit & annotate, redact, compare, OCR, scan                                                |
-| 2.x     | Field detection, templates                                                                 |
+| Release | Contents                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| 0.1     | ✅ All 23 tools: organise, convert, fill & sign, edit, page details, security, optimise, advanced |
+| 1.0     | Saved profiles and auto-fill, offline install, full accessibility audit, performance pass         |
+| 1.x     | More OCR languages, Unicode fonts for stamps, freehand drawing, bookmarks kept by page tools      |
+| 2.x     | Field detection on flat and scanned forms, reusable form templates                                |
 
 ## Contributing
 

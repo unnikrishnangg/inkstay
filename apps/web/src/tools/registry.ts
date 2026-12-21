@@ -246,10 +246,11 @@ export const TOOLS: readonly ToolInfo[] = [
   {
     id: 'ocr',
     name: 'Make searchable',
-    summary: 'Recognise the text in scanned pages.',
+    summary: 'Recognise English text in scanned pages, so you can search and copy it.',
     group: 'advanced',
     release: '1.x',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./ocr/OcrTool')),
   },
   {
     id: 'scan',

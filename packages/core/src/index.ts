@@ -72,3 +72,9 @@ export {
   type Placement,
 } from './edit';
 export { redactPages, type FlattenedPage, type RedactOptions } from './redact';
+export {
+  addTextLayer,
+  type RecognisedPage,
+  type RecognisedWord,
+  type TextLayerResult,
+} from './textlayer';

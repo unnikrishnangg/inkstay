@@ -37,42 +37,83 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
-/**
- * PDF.js needs font, character-map and decoder files at run time. We serve them from our own
- * origin under /pdfjs/, so nothing is fetched from a CDN. Only permissively licensed files are
- * shipped (docs/adr/0008); QuickJS is left out because Inkstay never runs scripts in PDFs.
- */
-const PDFJS_FOLDERS = ['cmaps', 'standard_fonts', 'wasm', 'iccs'];
-const PDFJS_SKIP = /quickjs/i;
+/** Files served from our own origin under `/<prefix>/`: served by the dev server, copied into the build. */
+interface AssetSet {
+  readonly prefix: string;
+  /** Served path (below the prefix) → absolute path on disk. */
+  readonly files: ReadonlyMap<string, string>;
+}
 
-function pdfjsAssets(): Plugin {
-  const root = dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));
-  const files = PDFJS_FOLDERS.flatMap((folder) =>
-    readdirSync(join(root, folder))
-      .filter((name) => !PDFJS_SKIP.test(name))
-      .map((name) => `${folder}/${name}`),
-  );
+const require = createRequire(import.meta.url);
+const packageRoot = (name: string, from = require) => dirname(from.resolve(`${name}/package.json`));
+
+/**
+ * PDF.js needs font, character-map and decoder files at run time. Only permissively licensed
+ * files are shipped (docs/adr/0008); QuickJS is left out because Inkstay never runs scripts in
+ * PDFs.
+ */
+function pdfjsFiles(): AssetSet {
+  const root = packageRoot('pdfjs-dist');
+  const files = new Map<string, string>();
+  for (const folder of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
+    for (const name of readdirSync(join(root, folder))) {
+      if (!/quickjs/i.test(name)) files.set(`${folder}/${name}`, join(root, folder, name));
+    }
+  }
+  return { prefix: 'pdfjs', files };
+}
+
+/**
+ * OCR (docs/adr/0009): tesseract.js's worker, its WebAssembly engine (LSTM builds only, in
+ * plain, SIMD and relaxed-SIMD variants; the browser loads one) and the English model.
+ */
+function tesseractFiles(): AssetSet {
+  const tesseract = packageRoot('tesseract.js');
+  const core = packageRoot('tesseract.js-core', createRequire(join(tesseract, 'package.json')));
+  const english = packageRoot('@tesseract.js-data/eng');
+  const files = new Map<string, string>([
+    ['worker.min.js', join(tesseract, 'dist', 'worker.min.js')],
+    ['eng.traineddata.gz', join(english, '4.0.0_best_int', 'eng.traineddata.gz')],
+  ]);
+  for (const variant of ['lstm', 'simd-lstm', 'relaxedsimd-lstm']) {
+    files.set(`tesseract-core-${variant}.wasm.js`, join(core, `tesseract-core-${variant}.wasm.js`));
+  }
+  return { prefix: 'tesseract', files };
+}
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.wasm': 'application/wasm',
+  '.js': 'text/javascript',
+  '.gz': 'application/gzip',
+};
+
+function localAssets(sets: readonly AssetSet[]): Plugin {
   return {
-    name: 'inkstay:pdfjs-assets',
+    name: 'inkstay:local-assets',
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?')[0] ?? '';
-        const match = /\/pdfjs\/(.+)$/.exec(path);
-        if (!match?.[1] || !files.includes(match[1])) return next();
-        response.setHeader(
-          'Content-Type',
-          match[1].endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream',
-        );
-        response.end(readFileSync(join(root, match[1])));
+        for (const set of sets) {
+          const match = new RegExp(`/${set.prefix}/(.+)$`).exec(path);
+          const file = match?.[1] ? set.files.get(match[1]) : undefined;
+          if (!file) continue;
+          const type = Object.entries(CONTENT_TYPES).find(([ext]) => file.endsWith(ext));
+          response.setHeader('Content-Type', type?.[1] ?? 'application/octet-stream');
+          response.end(readFileSync(file));
+          return;
+        }
+        next();
       });
     },
     generateBundle() {
-      for (const file of files) {
-        this.emitFile({
-          type: 'asset',
-          fileName: `pdfjs/${file}`,
-          source: readFileSync(join(root, file)),
-        });
+      for (const set of sets) {
+        for (const [served, file] of set.files) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `${set.prefix}/${served}`,
+            source: readFileSync(file),
+          });
+        }
       }
     },
   };
@@ -81,7 +122,7 @@ function pdfjsAssets(): Plugin {
 export default defineConfig({
   // GitHub Pages serves the app from /<repo>/; self-hosters can set their own path.
   base: process.env.BASE_PATH ?? '/',
-  plugins: [react(), contentSecurityPolicy(), pdfjsAssets()],
+  plugins: [react(), contentSecurityPolicy(), localAssets([pdfjsFiles(), tesseractFiles()])],
   worker: { format: 'es' },
   build: {
     target: 'es2023',
