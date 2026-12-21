@@ -1,0 +1,241 @@
+/**
+ * Every tool Inkstay offers or plans to offer (docs/adr/0007).
+ * The home screen is generated from this list. When a tool ships, its status changes
+ * to 'available' and it gets a lazily loaded page.
+ */
+
+export type ToolGroupId =
+  | 'organise'
+  | 'convert'
+  | 'fill-sign'
+  | 'edit'
+  | 'page-furniture'
+  | 'security'
+  | 'optimise'
+  | 'advanced';
+
+export type Release = '0.1' | '0.2' | '0.3' | '1.x';
+
+export interface ToolGroup {
+  readonly id: ToolGroupId;
+  readonly name: string;
+  readonly summary: string;
+}
+
+export interface ToolInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly summary: string;
+  readonly group: ToolGroupId;
+  readonly release: Release;
+  readonly status: 'available' | 'planned';
+}
+
+export const TOOL_GROUPS: readonly ToolGroup[] = [
+  { id: 'fill-sign', name: 'Fill & sign', summary: 'Complete forms and sign them.' },
+  { id: 'organise', name: 'Organise', summary: 'Combine, split and rearrange pages.' },
+  { id: 'convert', name: 'Convert', summary: 'Move between PDFs and images.' },
+  { id: 'edit', name: 'Edit & annotate', summary: 'Mark up a PDF or correct its text.' },
+  { id: 'page-furniture', name: 'Page details', summary: 'Watermarks, numbers and properties.' },
+  { id: 'security', name: 'Security', summary: 'Add or remove a password.' },
+  { id: 'optimise', name: 'Optimise', summary: 'Make files smaller or fix them.' },
+  { id: 'advanced', name: 'Advanced', summary: 'Heavier tools, coming after 1.0.' },
+];
+
+export const TOOLS: readonly ToolInfo[] = [
+  {
+    id: 'fill-sign',
+    name: 'Fill & sign',
+    summary: 'Fill in forms, add text, ticks, dates and your signature.',
+    group: 'fill-sign',
+    release: '0.2',
+    status: 'planned',
+  },
+  {
+    id: 'flatten',
+    name: 'Flatten',
+    summary: "Lock filled-in fields so they can't be changed.",
+    group: 'fill-sign',
+    release: '0.2',
+    status: 'planned',
+  },
+
+  {
+    id: 'merge',
+    name: 'Merge',
+    summary: 'Combine several PDFs into one, in the order you choose.',
+    group: 'organise',
+    release: '0.1',
+    status: 'planned',
+  },
+  {
+    id: 'split',
+    name: 'Split',
+    summary: 'Cut a PDF into separate files by page range.',
+    group: 'organise',
+    release: '0.1',
+    status: 'planned',
+  },
+  {
+    id: 'extract',
+    name: 'Extract pages',
+    summary: 'Save the pages you pick as a new PDF.',
+    group: 'organise',
+    release: '0.1',
+    status: 'planned',
+  },
+  {
+    id: 'delete',
+    name: 'Delete pages',
+    summary: "Remove pages you don't need.",
+    group: 'organise',
+    release: '0.1',
+    status: 'planned',
+  },
+  {
+    id: 'reorder',
+    name: 'Reorder pages',
+    summary: 'Drag pages into a new order.',
+    group: 'organise',
+    release: '0.1',
+    status: 'planned',
+  },
+  {
+    id: 'rotate',
+    name: 'Rotate pages',
+    summary: 'Turn sideways or upside-down pages the right way.',
+    group: 'organise',
+    release: '0.1',
+    status: 'planned',
+  },
+  {
+    id: 'crop',
+    name: 'Crop pages',
+    summary: 'Trim the margins of a page.',
+    group: 'organise',
+    release: '0.3',
+    status: 'planned',
+  },
+
+  {
+    id: 'images-to-pdf',
+    name: 'Images to PDF',
+    summary: 'Turn JPG, PNG or WebP images into one PDF.',
+    group: 'convert',
+    release: '0.1',
+    status: 'planned',
+  },
+  {
+    id: 'pdf-to-images',
+    name: 'PDF to images',
+    summary: 'Save each page as a PNG or JPG.',
+    group: 'convert',
+    release: '0.1',
+    status: 'planned',
+  },
+
+  {
+    id: 'annotate',
+    name: 'Edit & annotate',
+    summary: 'Add text, shapes, highlights and images, or white out and retype text.',
+    group: 'edit',
+    release: '1.x',
+    status: 'planned',
+  },
+
+  {
+    id: 'watermark',
+    name: 'Watermark',
+    summary: 'Stamp text or an image across every page.',
+    group: 'page-furniture',
+    release: '0.3',
+    status: 'planned',
+  },
+  {
+    id: 'page-numbers',
+    name: 'Page numbers',
+    summary: 'Number the pages, in the position you choose.',
+    group: 'page-furniture',
+    release: '0.3',
+    status: 'planned',
+  },
+  {
+    id: 'metadata',
+    name: 'Document properties',
+    summary: 'Change the title, author and other details.',
+    group: 'page-furniture',
+    release: '0.3',
+    status: 'planned',
+  },
+
+  {
+    id: 'protect',
+    name: 'Protect',
+    summary: 'Require a password to open the PDF.',
+    group: 'security',
+    release: '0.3',
+    status: 'planned',
+  },
+  {
+    id: 'unlock',
+    name: 'Unlock',
+    summary: 'Remove a password you know.',
+    group: 'security',
+    release: '0.3',
+    status: 'planned',
+  },
+
+  {
+    id: 'compress',
+    name: 'Compress',
+    summary: 'Make a PDF smaller to email or upload.',
+    group: 'optimise',
+    release: '0.3',
+    status: 'planned',
+  },
+  {
+    id: 'repair',
+    name: 'Repair',
+    summary: 'Try to recover a PDF that won’t open.',
+    group: 'optimise',
+    release: '0.3',
+    status: 'planned',
+  },
+
+  {
+    id: 'redact',
+    name: 'Redact',
+    summary: 'Permanently remove text and images, not just cover them.',
+    group: 'advanced',
+    release: '1.x',
+    status: 'planned',
+  },
+  {
+    id: 'compare',
+    name: 'Compare',
+    summary: 'See what changed between two versions.',
+    group: 'advanced',
+    release: '1.x',
+    status: 'planned',
+  },
+  {
+    id: 'ocr',
+    name: 'Make searchable',
+    summary: 'Recognise the text in scanned pages.',
+    group: 'advanced',
+    release: '1.x',
+    status: 'planned',
+  },
+  {
+    id: 'scan',
+    name: 'Scan to PDF',
+    summary: 'Photograph paper pages with your camera.',
+    group: 'advanced',
+    release: '1.x',
+    status: 'planned',
+  },
+];
+
+export function toolsInGroup(group: ToolGroupId): readonly ToolInfo[] {
+  return TOOLS.filter((tool) => tool.group === group);
+}

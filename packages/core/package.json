@@ -1,0 +1,24 @@
+{
+  "name": "@inkstay/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UI-free PDF logic for Inkstay: inspect, fill, flatten and save PDFs. Runs in a web worker or Node.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "vitest": "^5.1.2"
+  }
+}

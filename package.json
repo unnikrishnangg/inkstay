@@ -1,0 +1,35 @@
+{
+  "name": "inkstay",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Privacy-first PDF form filler and signer that runs entirely in your browser. Your file never gets uploaded.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @inkstay/web dev",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "e2e": "pnpm --filter @inkstay/e2e e2e",
+    "preview": "pnpm --filter @inkstay/web build && pnpm --filter @inkstay/web preview",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:licenses"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

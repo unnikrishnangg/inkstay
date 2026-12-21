@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-tooling:
+        dependency-type: development
+    ignore:
+      # Pinned deliberately: upgrades must re-run the fixture suite (docs/adr/0002).
+      - dependency-name: '@cantoo/pdf-lib'
+      # Held at 6.0 until typescript-eslint supports 7 (docs/adr/0006).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
