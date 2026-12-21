@@ -17,7 +17,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
-    "@cantoo/pdf-lib": "2.11.1"
+    "@cantoo/pdf-lib": "2.11.1",
+    "@neslinesli93/qpdf-wasm": "0.3.1"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

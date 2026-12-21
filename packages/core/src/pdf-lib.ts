@@ -19,6 +19,7 @@ export {
   PDFNumber,
   PDFObjectCopier,
   PDFOptionList,
+  PDFPageTree,
   PDFRadioGroup,
   PDFRawStream,
   PDFRef,

@@ -9,7 +9,11 @@ export type ToolErrorReason =
   | 'margins-too-large'
   | 'no-form'
   | 'unsupported-text'
-  | 'unsupported-image';
+  | 'unsupported-image'
+  | 'wrong-password'
+  | 'not-encrypted'
+  | 'weak-password'
+  | 'repair-failed';
 
 /**
  * A failure the user can act on. `fileIndex` points at the offending input, when there is one,

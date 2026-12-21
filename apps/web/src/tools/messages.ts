@@ -25,6 +25,14 @@ export function problemMessage(reason: Reason): string {
       return 'This text uses letters the built-in font can’t draw yet. Use Latin letters for now.';
     case 'unsupported-image':
       return 'This image type isn’t supported. Use JPG, PNG, WebP or GIF.';
+    case 'wrong-password':
+      return 'That password isn’t right. Check it and try again.';
+    case 'not-encrypted':
+      return 'This PDF isn’t password-protected, so there’s nothing to unlock.';
+    case 'weak-password':
+      return 'Use a password of at least 4 characters.';
+    case 'repair-failed':
+      return 'No pages could be recovered from this PDF. Try downloading or exporting it again.';
     case 'unexpected':
       return 'Something went wrong. Try again, and if it keeps happening, report it on GitHub.';
   }

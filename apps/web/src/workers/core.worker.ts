@@ -7,6 +7,10 @@ import {
   addPageNumbers,
   addWatermark,
   compressPdf,
+  createQpdf,
+  protectPdf,
+  repairPdf,
+  unlockPdf,
   cropPages,
   deletePages,
   extractPages,
@@ -30,10 +34,14 @@ import {
   type PageNumberOptions,
   type PdfLoadErrorReason,
   type PdfSummary,
+  type ProtectOptions,
+  type Qpdf,
+  type QpdfFactory,
   type QuarterTurn,
   type ToolErrorReason,
   type WatermarkOptions,
 } from '@inkstay/core';
+import qpdfWasmUrl from '@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url';
 import { expose, transfer } from 'comlink';
 
 export type InspectResult =
@@ -153,6 +161,20 @@ const browserCodec: ImageCodec = async (image, { maxSide, quality }) => {
 export type CompressToolResult =
   { readonly ok: true; readonly bytes: Uint8Array; readonly imagesChanged: number } | Failure;
 
+let qpdf: Qpdf | undefined;
+
+/** qpdf (1.3 MB of WebAssembly) loads the first time a password tool runs, not before. */
+async function getQpdf(): Promise<Qpdf> {
+  if (!qpdf) {
+    const { default: create } = await import('@neslinesli93/qpdf-wasm');
+    qpdf = createQpdf(create as unknown as QpdfFactory, () => qpdfWasmUrl);
+  }
+  return qpdf;
+}
+
+export type RepairToolResult =
+  { readonly ok: true; readonly bytes: Uint8Array; readonly pages: number } | Failure;
+
 const api = {
   async inspect(buffer: ArrayBuffer): Promise<InspectResult> {
     try {
@@ -194,6 +216,20 @@ const api = {
   async compress(buffer: ArrayBuffer, level: CompressionLevel): Promise<CompressToolResult> {
     try {
       const result = await compressPdf(bytes(buffer), level, browserCodec);
+      return transfer({ ok: true, ...result }, [result.bytes.buffer]);
+    } catch (error) {
+      return failure(error);
+    }
+  },
+
+  protect: (buffer: ArrayBuffer, options: ProtectOptions) =>
+    runTool(async () => protectPdf(await getQpdf(), bytes(buffer), options)),
+  unlock: (buffer: ArrayBuffer, password: string) =>
+    runTool(async () => unlockPdf(await getQpdf(), bytes(buffer), password)),
+
+  async repair(buffer: ArrayBuffer): Promise<RepairToolResult> {
+    try {
+      const result = await repairPdf(bytes(buffer));
       return transfer({ ok: true, ...result }, [result.bytes.buffer]);
     } catch (error) {
       return failure(error);

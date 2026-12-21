@@ -27,7 +27,9 @@ export function PdfChooser({ pdf, onChoose, hint }: Props) {
       ? 'Reading…'
       : pdf.state === 'problem'
         ? pdf.problem
-        : `${pdf.summary.pageCount} page${pdf.summary.pageCount === 1 ? '' : 's'}, ${formatBytes(pdf.file.size)}`;
+        : pdf.state === 'damaged'
+          ? `Damaged, ${formatBytes(pdf.file.size)}`
+          : `${pdf.summary.pageCount} page${pdf.summary.pageCount === 1 ? '' : 's'}, ${formatBytes(pdf.file.size)}`;
 
   return (
     <div className="chosen" data-problem={pdf.state === 'problem' || undefined}>

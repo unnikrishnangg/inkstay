@@ -49,3 +49,15 @@ export {
   type ImageCodec,
   type SourceImage,
 } from './compress';
+export {
+  createQpdf,
+  protectPdf,
+  unlockPdf,
+  type ProtectOptions,
+  type Qpdf,
+  type QpdfFactory,
+  type QpdfInstance,
+  type QpdfOptions,
+  type QpdfRun,
+} from './security';
+export { repairPdf, type RepairResult } from './repair';

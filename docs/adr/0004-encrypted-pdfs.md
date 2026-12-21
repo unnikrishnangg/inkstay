@@ -39,3 +39,19 @@ and starting it up and encrypting a small file took 26 ms.
 - One more WebAssembly dependency (1.3 MB, cached for offline use). The licence gate checks it
   like any other dependency.
 - Fixture tests cover user-password, owner-only and permission-restricted files.
+
+## Update: shipping Protect and Unlock (2026-12-21)
+
+- The bundled qpdf is 12.2.0 and reports the **native** crypto provider (`--show-crypto`):
+  qpdf's own Apache-2.0 code, no GnuTLS or OpenSSL. Its other libraries are zlib and libjpeg,
+  both permissive.
+- Protect uses AES-256 (`--bits=256`) with a random owner password, so the permission limits
+  can't be lifted, while anyone with the open password can still unlock the file.
+- This qpdf build sends its messages to the console instead of Emscripten's `print` hooks, so
+  Inkstay relies on exit codes, not message text. A failed `--decrypt` of an encrypted file
+  means a wrong password.
+- **Repair doesn't use qpdf.** The WebAssembly build can't reconstruct damaged files; even a
+  wrong `startxref`, which native qpdf fixes, fails (its recovery relies on C++ exceptions,
+  likely compiled out). pdf-lib's parser reads every object without trusting the
+  cross-reference table, so `repairPdf` uses it and rebuilds the page tree from the pages that
+  survive.

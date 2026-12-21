@@ -191,7 +191,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Require a password to open the PDF.',
     group: 'security',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./protect/ProtectTool')),
   },
   {
     id: 'unlock',
@@ -199,7 +200,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Remove a password you know.',
     group: 'security',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./unlock/UnlockTool')),
   },
 
   {
@@ -217,7 +219,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Try to recover a PDF that won’t open.',
     group: 'optimise',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./repair/RepairTool')),
   },
 
   {

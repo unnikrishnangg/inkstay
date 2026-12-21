@@ -35,9 +35,9 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 | Fill & Sign     | Flatten a filled-in form                                                  | ✅ Working |
 | Fill & Sign     | Form fields, free text, ✓/✗ marks, dates, signatures, saved profiles      | Building   |
 | Page details    | Watermark, page numbers, document properties                              | ✅ Working |
-| Security        | Protect with a password, unlock (when you know the password)              | Building   |
+| Security        | Protect with a password (AES-256), unlock (when you know the password)    | ✅ Working |
 | Optimise        | Compress (photos and scans scaled down; text stays sharp)                 | ✅ Working |
-| Optimise        | Repair                                                                    | Building   |
+| Optimise        | Repair (recovers the pages of damaged or cut-off files)                   | ✅ Working |
 | Edit & annotate | Text, shapes, highlights, freehand, images, whiteout-and-replace          | Later      |
 | Advanced        | Redact, compare, OCR (make scans searchable), scan with camera            | Later      |
 | Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates           | Designed   |
