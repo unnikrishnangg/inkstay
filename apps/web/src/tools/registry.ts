@@ -255,7 +255,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Photograph paper pages with your camera.',
     group: 'advanced',
     release: '1.x',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./scan/ScanTool')),
   },
 ];
 

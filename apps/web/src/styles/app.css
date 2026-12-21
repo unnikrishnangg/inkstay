@@ -1262,3 +1262,21 @@ textarea.field-input {
   display: block;
   height: 2.5rem;
 }
+
+/* ---------- Scan ---------- */
+
+.scan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.scan__video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  background: #000000;
+  border-radius: var(--radius-field);
+  object-fit: contain;
+}
