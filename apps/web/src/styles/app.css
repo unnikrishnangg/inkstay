@@ -1291,3 +1291,76 @@ textarea.field-input {
   align-items: end;
   gap: var(--space-3);
 }
+
+/* ---------- Compare ---------- */
+
+.compare__label {
+  margin-top: var(--space-6);
+}
+
+.compare__label + .drop,
+.compare__label + .chosen {
+  margin-top: var(--space-3);
+}
+
+.compare__run {
+  margin-top: var(--space-6);
+}
+
+.compare__page {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--ink);
+}
+
+.compare__title {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.compare__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.compare__images figure {
+  margin: 0;
+}
+
+.compare__images img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.compare__images figcaption {
+  margin-top: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.compare__words {
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+  line-height: 1.8;
+}
+
+.compare__words ins {
+  padding: 0.1em 0.2em;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--local) 22%, transparent);
+  text-decoration: none;
+  border-bottom: 2px solid var(--local);
+}
+
+.compare__words del {
+  padding: 0.1em 0.2em;
+  color: var(--ink);
+  background: rgb(214 40 57 / 0.14);
+  text-decoration-color: rgb(214 40 57);
+  text-decoration-thickness: 2px;
+}

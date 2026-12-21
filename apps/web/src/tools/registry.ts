@@ -240,7 +240,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'See what changed between two versions.',
     group: 'advanced',
     release: '1.x',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./compare/CompareTool')),
   },
   {
     id: 'ocr',
