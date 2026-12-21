@@ -1,10 +1,17 @@
 import { transfer, wrap, type Remote } from 'comlink';
-import type { CoreWorkerApi, InspectResult, ToolResult } from './core.worker';
+import type {
+  CoreWorkerApi,
+  Failure,
+  InspectResult,
+  PropertiesResult,
+  ToolFilesResult,
+  ToolResult,
+} from './core.worker';
 
 let core: Remote<CoreWorkerApi> | undefined;
 
 /** The worker starts on first use, so the home page loads without the PDF engine. */
-function getCore(): Remote<CoreWorkerApi> {
+export function getCore(): Remote<CoreWorkerApi> {
   core ??= wrap<CoreWorkerApi>(
     new Worker(new URL('./core.worker.ts', import.meta.url), {
       type: 'module',
@@ -14,11 +21,18 @@ function getCore(): Remote<CoreWorkerApi> {
   return core;
 }
 
-/** Reads the file locally and inspects it in the worker. Nothing leaves the device. */
-export async function inspectFile(file: File): Promise<InspectResult> {
+/**
+ * Read a file into memory, ready to hand to the worker. Transferring moves the bytes to the
+ * worker without copying them. Nothing here touches the network.
+ */
+export async function bytesOf(file: File): Promise<ArrayBuffer> {
   const buffer = await file.arrayBuffer();
-  // Transferring hands the bytes to the worker without copying them.
-  return getCore().inspect(transfer(buffer, [buffer]));
+  return transfer(buffer, [buffer]);
+}
+
+/** Reads the file locally and inspects it in the worker. */
+export async function inspectFile(file: File): Promise<InspectResult> {
+  return getCore().inspect(await bytesOf(file));
 }
 
 /** Merges the files, in order, in the worker. */
@@ -27,4 +41,12 @@ export async function mergeFiles(files: readonly File[]): Promise<ToolResult> {
   return getCore().merge(transfer(buffers, buffers));
 }
 
-export type { InspectResult, ToolResult };
+export async function imagesToPdfFiles(
+  files: readonly File[],
+  options: Parameters<CoreWorkerApi['imagesToPdf']>[1],
+): Promise<ToolResult> {
+  const buffers = await Promise.all(files.map((file) => file.arrayBuffer()));
+  return getCore().imagesToPdf(transfer(buffers, buffers), options);
+}
+
+export type { Failure, InspectResult, PropertiesResult, ToolFilesResult, ToolResult };

@@ -61,7 +61,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: "Lock filled-in fields so they can't be changed.",
     group: 'fill-sign',
     release: '0.2',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./flatten/FlattenTool')),
   },
 
   {
@@ -79,7 +80,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Cut a PDF into separate files by page range.',
     group: 'organise',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./split/SplitTool')),
   },
   {
     id: 'extract',
@@ -87,7 +89,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Save the pages you pick as a new PDF.',
     group: 'organise',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./extract/ExtractTool')),
   },
   {
     id: 'delete',
@@ -95,7 +98,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: "Remove pages you don't need.",
     group: 'organise',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./delete/DeleteTool')),
   },
   {
     id: 'reorder',
@@ -111,7 +115,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Turn sideways or upside-down pages the right way.',
     group: 'organise',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./rotate/RotateTool')),
   },
   {
     id: 'crop',
@@ -119,7 +124,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Trim the margins of a page.',
     group: 'organise',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./crop/CropTool')),
   },
 
   {
@@ -128,7 +134,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Turn JPG, PNG or WebP images into one PDF.',
     group: 'convert',
     release: '0.1',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./images-to-pdf/ImagesToPdfTool')),
   },
   {
     id: 'pdf-to-images',
@@ -151,10 +158,11 @@ export const TOOLS: readonly ToolInfo[] = [
   {
     id: 'watermark',
     name: 'Watermark',
-    summary: 'Stamp text or an image across every page.',
+    summary: 'Stamp text such as DRAFT or CONFIDENTIAL across the pages.',
     group: 'page-furniture',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./watermark/WatermarkTool')),
   },
   {
     id: 'page-numbers',
@@ -162,7 +170,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Number the pages, in the position you choose.',
     group: 'page-furniture',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./page-numbers/PageNumbersTool')),
   },
   {
     id: 'metadata',
@@ -170,7 +179,8 @@ export const TOOLS: readonly ToolInfo[] = [
     summary: 'Change the title, author and other details.',
     group: 'page-furniture',
     release: '0.3',
-    status: 'planned',
+    status: 'available',
+    page: lazy(() => import('./metadata/MetadataTool')),
   },
 
   {

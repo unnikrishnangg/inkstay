@@ -5,6 +5,10 @@ export type ToolErrorReason =
   | 'unreadable'
   | 'encrypted'
   | 'invalid-range'
+  | 'no-pages-left'
+  | 'margins-too-large'
+  | 'no-form'
+  | 'unsupported-text'
   | 'unsupported-image';
 
 /**

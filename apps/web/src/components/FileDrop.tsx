@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { handoff } from '../handoff';
 import { inspectFile, type InspectResult } from '../workers/core-client';
 import { FilePicker } from './FilePicker';
 import { FileSummary } from './FileSummary';
@@ -17,11 +18,16 @@ type DropState =
 export function FileDrop() {
   const [state, setState] = useState<DropState>({ kind: 'idle' });
 
+  // Back on the home page, a file from an earlier visit is no longer the one in view.
+  useEffect(() => handoff.clear(), []);
+
   async function open(files: File[]) {
     const [file] = files;
     if (!file) return;
     setState({ kind: 'reading', file });
     const result = await inspectFile(file);
+    if (result.ok && !result.summary.isEncrypted) handoff.set(file);
+    else handoff.clear();
     setState({ kind: 'read', file, result, extraFiles: files.length - 1 });
   }
 

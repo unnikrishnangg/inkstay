@@ -7,13 +7,23 @@
  */
 export {
   EncryptedPDFError,
+  PDFArray,
+  PDFCheckBox,
   PDFDict,
   PDFDocument,
+  PDFDropdown,
   PDFHexString,
   PDFName,
+  PDFNull,
   PDFObjectCopier,
+  PDFOptionList,
+  PDFRadioGroup,
   PDFRef,
+  PDFStream,
   PDFString,
+  PDFTextField,
+  StandardFonts,
   degrees,
+  rgb,
 } from '@cantoo/pdf-lib';
-export type { PDFPage } from '@cantoo/pdf-lib';
+export type { PDFFont, PDFObject, PDFPage } from '@cantoo/pdf-lib';

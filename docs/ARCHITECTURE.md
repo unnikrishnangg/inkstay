@@ -51,6 +51,23 @@ loads only when the tool is opened. Heavy engines (qpdf, OCR) are lazy as well, 
 offline use after first use. Because tools are bytes-in, bytes-out functions, they can later be
 chained into pipelines (for example, merge → compress → protect).
 
+### Copying pages without leaking the others
+
+Split, extract and delete build a new document from some of the pages (`copyPagesToNewDocument`
+in `packages/core/src/copy.ts`). Copying a page also copies whatever it points at: a link to
+another page, or a radio button whose sibling sits on another page, brings that page's content
+along as an invisible object, and the writer saves every object it holds. So after copying,
+`dropUnusedObjects` (`prune.ts`) nulls references to pages that aren't in the new document,
+drops widgets that aren't on any page, and deletes every object nothing reaches. The unit tests
+build files with such cross-references and check that no stray page objects remain; they fail if
+the pruning is switched off.
+
+### Rotated pages
+
+Watermarks, page numbers and crop margins are placed as the reader sees the page.
+`geometry.ts` converts between the page as shown (after `/Rotate`, within the CropBox) and the
+page's own coordinates, where drawing happens.
+
 ## Data model (Fill & Sign)
 
 The model separates _where things are_ from _what the user typed_. That's what makes Phase 2

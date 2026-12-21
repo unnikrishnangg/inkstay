@@ -10,3 +10,34 @@ export {
 } from './inspect';
 export { ToolError, type ToolErrorReason } from './errors';
 export { mergePdfs } from './merge';
+export {
+  cropPages,
+  deletePages,
+  extractPages,
+  reorderPages,
+  rotatePages,
+  splitPdf,
+  type Margins,
+  type QuarterTurn,
+} from './pages';
+export {
+  addPageNumbers,
+  addWatermark,
+  formatPageNumber,
+  type NumberFormat,
+  type NumberPosition,
+  type PageNumberOptions,
+  type WatermarkOptions,
+} from './stamp';
+export { flattenForm } from './flatten';
+export { readProperties, writeProperties, type DocumentProperties } from './metadata';
+export {
+  exifRotation,
+  imagesToPdf,
+  jpegOrientation,
+  type ImageInput,
+  type ImagesToPdfOptions,
+  type PageSizeChoice,
+} from './images';
+export { canUseStandardFont } from './text';
+export * from './ranges';

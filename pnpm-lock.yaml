@@ -47,6 +47,9 @@ importers:
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -84,6 +87,9 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
 
   packages/core:
     dependencies:

@@ -2,8 +2,8 @@
  * Save bytes as a file on the user's device. The data goes from memory to the browser's
  * download manager: no network involved.
  */
-export function downloadPdf(bytes: Uint8Array, fileName: string): void {
-  const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+export function downloadBytes(bytes: Uint8Array, fileName: string, type: string): void {
+  const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -16,7 +16,11 @@ export function downloadPdf(bytes: Uint8Array, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-/** "report.pdf" → "report"; used to build output names like "report-merged.pdf". */
+export function downloadPdf(bytes: Uint8Array, fileName: string): void {
+  downloadBytes(bytes, fileName, 'application/pdf');
+}
+
+/** "report.pdf" → "report"; used to build output names like "report-rotated.pdf". */
 export function baseName(fileName: string): string {
   return fileName.replace(/\.pdf$/i, '');
 }

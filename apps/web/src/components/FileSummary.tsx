@@ -41,7 +41,9 @@ export function FileSummary({ file, result, extraFiles }: Props) {
         )}
       </dl>
       <p className="summary__next">
-        The tools that work on this file are being built. Pick one below as soon as it’s ready.
+        {summary.isEncrypted
+          ? 'This PDF is password-protected. The Unlock tool will be able to open it once it’s ready.'
+          : 'Pick a tool below. This file will be ready in it, so you won’t need to choose it again.'}
       </p>
       {extraFiles > 0 && (
         <p className="summary__note">

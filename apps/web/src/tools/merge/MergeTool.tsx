@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { handoff } from '../../handoff';
 import { FilePicker } from '../../components/FilePicker';
 import { formatBytes } from '../../components/FileSummary';
 import { downloadPdf } from '../../download';
@@ -22,7 +23,11 @@ type Status =
 const OUTPUT_NAME = 'merged.pdf';
 
 export default function MergeTool() {
-  const [items, setItems] = useState<readonly Item[]>([]);
+  // A file chosen on the home page starts the list.
+  const [items, setItems] = useState<readonly Item[]>(() => {
+    const file = handoff.peek();
+    return file ? [{ id: 0, file, pages: null }] : [];
+  });
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const nextId = useRef(1);
 
@@ -30,20 +35,31 @@ export default function MergeTool() {
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   }
 
+  function inspect(item: Item) {
+    void inspectFile(item.file).then((result) => {
+      if (!result.ok) return update(item.id, { problem: problemMessage(result.reason) });
+      if (result.summary.isEncrypted) {
+        return update(item.id, { problem: problemMessage('encrypted') });
+      }
+      update(item.id, { pages: result.summary.pageCount });
+    });
+  }
+
   function add(files: File[]) {
     setStatus({ kind: 'idle' });
     const added = files.map((file) => ({ id: nextId.current++, file, pages: null }));
     setItems((current) => [...current, ...added]);
-    for (const item of added) {
-      void inspectFile(item.file).then((result) => {
-        if (!result.ok) return update(item.id, { problem: problemMessage(result.reason) });
-        if (result.summary.isEncrypted) {
-          return update(item.id, { problem: problemMessage('encrypted') });
-        }
-        update(item.id, { pages: result.summary.pageCount });
-      });
-    }
+    added.forEach(inspect);
   }
+
+  useEffect(() => {
+    const first = items[0];
+    if (!first || first.id !== 0 || !handoff.peek()) return;
+    handoff.clear();
+    inspect(first);
+    // Runs once, on opening the tool.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function move(index: number, by: -1 | 1) {
     setStatus({ kind: 'idle' });

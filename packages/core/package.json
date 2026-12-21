@@ -2,12 +2,14 @@
   "name": "@inkstay/core",
   "version": "0.0.0",
   "private": true,
-  "description": "UI-free PDF logic for Inkstay: inspect, fill, flatten and save PDFs. Runs in a web worker or Node.",
+  "description": "UI-free PDF logic for Inkstay: merge, split, rotate, stamp, fill and save PDFs. Runs in a web worker or Node.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./ranges": "./src/ranges.ts",
+    "./text": "./src/text.ts"
   },
   "scripts": {
     "test": "vitest run",

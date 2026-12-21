@@ -553,6 +553,238 @@ main > section,
   margin-top: var(--space-4);
 }
 
+/* ---------- Tool workspaces: one PDF, its options, one action ---------- */
+
+.workspace {
+  max-width: 52rem;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--local);
+  border-radius: var(--radius-field);
+}
+
+.chosen[data-problem] {
+  border-left-color: var(--ink);
+}
+
+.chosen__file {
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+}
+
+.chosen__name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.chosen__meta {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.chosen[data-problem] .chosen__meta {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.chosen[data-problem] .chosen__meta::before {
+  content: '⚠ ';
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--ink);
+}
+
+.options__title {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.options__note {
+  max-width: var(--measure);
+  color: var(--ink-soft);
+}
+
+/* A labelled line to write on, like the entries of a paper form. */
+.line-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 32rem;
+}
+
+.line-field__label,
+.choice__legend {
+  font-weight: 650;
+}
+
+.line-field__input {
+  padding: var(--space-2) var(--space-1);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step-1);
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+.line-field__input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--royal);
+  background: var(--royal-wash);
+}
+
+.line-field__input[aria-invalid] {
+  border-bottom-style: dashed;
+}
+
+.line-field__hint {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.line-field__hint[data-error] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.line-field__hint[data-error]::before {
+  content: '⚠ ';
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.field-row .line-field__label {
+  font-weight: 500;
+  font-size: var(--step--1);
+}
+
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.choice__legend {
+  padding: 0;
+}
+
+.choice__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.choice__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.choice__option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--royal);
+}
+
+.choice .options__note {
+  margin-top: var(--space-2);
+  font-size: var(--step--1);
+}
+
+.run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.run__note {
+  color: var(--ink-soft);
+}
+
+.outcome:not(:empty) {
+  margin-top: var(--space-1);
+}
+
+.outcome .quiet-button {
+  margin-top: var(--space-4);
+}
+
+.file-list {
+  margin-top: var(--space-4);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.file-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.file-list__thumb {
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+
+.file-list__file {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 10rem;
+}
+
+.file-list__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.file-list__meta {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.file-list__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
 /* ---------- Check it yourself ---------- */
 
 .check {
