@@ -27,21 +27,15 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 
 ## Tools
 
-| Group           | Tools                                                                                                                     | Status     |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Organise        | Merge, split, extract, delete, reorder (drag page previews), rotate, crop                                                 | ✅ Working |
-| Convert         | Images → PDF (JPG, PNG, WebP, GIF; phone photos the right way up)                                                         | ✅ Working |
-| Convert         | PDF → images (PNG or JPG, up to 300 dpi)                                                                                  | ✅ Working |
-| Fill & Sign     | Fill form fields, add text, ✓/✗ marks, dates and a drawn or typed signature (saved on this device if you choose); flatten | ✅ Working |
-| Page details    | Watermark, page numbers, document properties                                                                              | ✅ Working |
-| Security        | Protect with a password (AES-256), unlock (when you know the password)                                                    | ✅ Working |
-| Optimise        | Compress (photos and scans scaled down; text stays sharp)                                                                 | ✅ Working |
-| Optimise        | Repair (recovers the pages of damaged or cut-off files)                                                                   | ✅ Working |
-| Edit & annotate | Text in any script, highlights, boxes, pictures, white-out                                                                | ✅ Working |
-| Advanced        | Redact (removes the text, not just covers it; find and redact), scan with the camera                                      | ✅ Working |
-| Advanced        | Compare two versions (changes highlighted on the page, and word by word)                                                  | ✅ Working |
-| Advanced        | OCR: make scanned pages searchable (English; runs in the browser)                                                         | ✅ Working |
-| Phase 2         | Detect fields on flat and scanned PDFs, reusable form templates                                                           | Designed   |
+| Group       | Tools                                                                                                                             | Status     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Organise    | Merge, split, extract, delete, reorder (drag page previews), rotate, crop                                                         | ✅ Working |
+| Sign & edit | Fill & sign (form fields, text, ✓/✗ marks, dates, a drawn or typed signature saved on this device if you choose); flatten         | ✅ Working |
+| Sign & edit | Edit & annotate (text in any script, highlights, boxes, pictures, white-out); watermark; page numbers                             | ✅ Working |
+| Convert     | Images → PDF (JPG, PNG, WebP, GIF; phone photos the right way up); PDF → images (PNG or JPG, up to 300 dpi); scan with the camera | ✅ Working |
+| Optimise    | Compress (photos and scans scaled down; text stays sharp); repair; make searchable (English OCR); document properties             | ✅ Working |
+| Security    | Protect (AES-256), unlock (when you know the password), redact (removes the text, not just covers it), compare two versions       | ✅ Working |
+| Phase 2     | Detect fields on flat and scanned PDFs, reusable form templates                                                                   | Designed   |
 
 Tools that copy pages into a new file (split, extract, delete) make sure nothing from the pages
 you left out is hidden inside the new file. Bookmarks aren't carried over by these tools yet.

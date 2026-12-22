@@ -10,7 +10,7 @@ async function openTool(page: Page, name: string, hash: string) {
 }
 
 async function choosePdf(page: Page, file: FilePayload, pages: number) {
-  await page.getByLabel('choose a file').setInputFiles([file]);
+  await page.getByLabel('Choose a PDF').setInputFiles([file]);
   await expect(page.getByText(`${pages} page${pages === 1 ? '' : 's'}, `)).toBeVisible();
 }
 

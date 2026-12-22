@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { CheckItYourself } from './components/CheckItYourself';
 import { FileDrop } from './components/FileDrop';
+import { SiteFooter } from './components/SiteFooter';
+import { SiteHeader } from './components/SiteHeader';
 import { ToolDirectory } from './components/ToolDirectory';
 import { ToolPage } from './components/ToolPage';
 import { useRoute } from './router';
@@ -20,21 +21,12 @@ export function App() {
       <a className="skip-link" href={tool ? '#tool-title' : '#tools'}>
         {tool ? 'Skip to tool' : 'Skip to tools'}
       </a>
-      <header className="masthead">
-        <div className="masthead__inner">
-          <a className="wordmark" href="#/">
-            Inkstay
-          </a>
-          <a className="local-badge" href="#check">
-            <span className="local-badge__dot" aria-hidden="true" />
-            Files stay on this device
-          </a>
-        </div>
-      </header>
+      <SiteHeader currentTool={tool?.id} />
 
-      <main>
+      <main className="page">
         {tool ? (
-          <ToolPage tool={tool} />
+          // Keyed by tool, so moving between tools starts each one fresh.
+          <ToolPage key={tool.id} tool={tool} />
         ) : (
           <>
             <section className="intro" aria-labelledby="intro-title">
@@ -42,23 +34,17 @@ export function App() {
                 PDF tools that never upload your&nbsp;file.
               </h1>
               <p className="intro__lede">
-                Merge, split, compress, protect, fill and sign PDFs. Everything happens in this
-                browser tab, so your documents stay on your device.
+                Merge, split, compress, fill and sign PDFs right here in your browser. Your
+                documents stay on your device.
               </p>
               <FileDrop />
             </section>
             <ToolDirectory />
           </>
         )}
-        <CheckItYourself />
       </main>
 
-      <footer className="colophon">
-        <p>
-          Inkstay is free and open source under the MIT licence.{' '}
-          <a href="https://github.com/unnikrishnangg/inkstay">Read the code on GitHub</a>.
-        </p>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

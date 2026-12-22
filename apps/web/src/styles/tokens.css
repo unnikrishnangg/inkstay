@@ -33,8 +33,21 @@
   --space-8: 5.5rem;
 
   --measure: 34rem;
-  --page: 74rem;
-  --radius-field: 2px;
+  --page: 78rem;
+  --radius-field: 4px;
+  --radius-sheet: 8px;
+  --header-height: 4.25rem;
+
+  /* One hue per job group, used for the tools' icons so groups can be told apart at a glance. */
+  --hue-organise: #2d46c8;
+  --hue-edit: #8a35b5;
+  --hue-convert: #0b7568;
+  --hue-optimise: #9a5300;
+  --hue-security: #c02d43;
+
+  /* Raised things (the tool menu, the sticky panel) cast a soft, offset shadow. */
+  --shadow-raised: 0 1px 2px rgb(22 34 59 / 0.08), 0 8px 24px -12px rgb(22 34 59 / 0.28);
+  --shadow-pop: 0 2px 6px -2px rgb(22 34 59 / 0.18), 0 18px 40px -16px rgb(22 34 59 / 0.4);
 
   color-scheme: light dark;
 }
@@ -49,5 +62,14 @@
     --royal-wash: #1f2c52;
     --rule: #33405f;
     --local: #5cc79a;
+
+    --hue-organise: #9aabff;
+    --hue-edit: #d6a2f2;
+    --hue-convert: #5ccfbe;
+    --hue-optimise: #f0b467;
+    --hue-security: #ff919f;
+
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-pop: 0 2px 6px -2px rgb(0 0 0 / 0.4), 0 18px 40px -16px rgb(0 0 0 / 0.7);
   }
 }

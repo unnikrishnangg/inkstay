@@ -3,7 +3,7 @@ import { SingleFileTool } from '../shared/SingleFileTool';
 
 export default function RedactTool() {
   return (
-    <SingleFileTool>
+    <SingleFileTool layout="wide">
       {(file, summary) => <PageEditor file={file} summary={summary} mode="redact" />}
     </SingleFileTool>
   );

@@ -2,9 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { handoff } from '../../handoff';
 import { FilePicker } from '../../components/FilePicker';
 import { formatBytes } from '../../components/FileSummary';
+import { Icon } from '../../components/Icon';
 import { downloadPdf } from '../../download';
 import { inspectFile, mergeFiles } from '../../workers/core-client';
 import { problemMessage } from '../messages';
+import { FirstPage } from '../shared/PagePreviews';
+import { ResultCard } from '../shared/ResultCard';
+import { pdfOutput } from '../shared/RunAction';
+import { Workspace } from '../shared/Workspace';
 
 interface Item {
   readonly id: number;
@@ -94,113 +99,141 @@ export default function MergeTool() {
   const ready = items.length >= 2 && items.every((item) => item.pages !== null && !item.problem);
   const totalPages = items.reduce((sum, item) => sum + (item.pages ?? 0), 0);
 
-  return (
-    <>
-      <FilePicker
-        accept="application/pdf,.pdf"
-        multiple
-        dropPrompt="Drop PDFs here, or"
-        chooseLabel="choose files"
-        hint="Add two or more PDFs. They’re combined in this tab and never uploaded."
-        onFiles={add}
-      />
+  const picker = (variant: 'sheet' | 'inline') => (
+    <FilePicker
+      variant={variant}
+      accept="application/pdf,.pdf"
+      multiple
+      chooseLabel={variant === 'sheet' ? 'Choose PDFs' : 'Add more PDFs'}
+      dropPrompt={variant === 'sheet' ? 'or drop them here' : 'or drop them here'}
+      hint="Add two or more PDFs. They’re combined in this tab and never uploaded."
+      onFiles={add}
+    />
+  );
 
-      {items.length > 0 && (
-        <section className="merge" aria-labelledby="merge-order">
-          <h2 id="merge-order" className="merge__title">
-            Order
-          </h2>
-          <p className="merge__help">The merged PDF follows this order, top to bottom.</p>
-          <ol className="merge__list">
-            {items.map((item, index) => (
-              <li
-                key={item.id}
-                className="merge__item"
-                data-problem={item.problem ? '' : undefined}
-              >
-                <div className="merge__file">
-                  <span className="merge__name">{item.file.name}</span>
-                  <span className="merge__meta">
-                    {item.problem ??
-                      (item.pages === null
-                        ? 'Counting pages…'
-                        : `${item.pages} page${item.pages === 1 ? '' : 's'}, ${formatBytes(item.file.size)}`)}
-                  </span>
-                </div>
-                <div className="merge__actions">
-                  <button
-                    type="button"
-                    className="quiet-button"
-                    onClick={() => move(index, -1)}
-                    disabled={index === 0}
-                    aria-label={`Move ${item.file.name} up`}
-                  >
-                    Up
-                  </button>
-                  <button
-                    type="button"
-                    className="quiet-button"
-                    onClick={() => move(index, 1)}
-                    disabled={index === items.length - 1}
-                    aria-label={`Move ${item.file.name} down`}
-                  >
-                    Down
-                  </button>
-                  <button
-                    type="button"
-                    className="quiet-button"
-                    onClick={() => remove(item.id)}
-                    aria-label={`Remove ${item.file.name}`}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="merge__run">
-            <button
-              type="button"
-              className="primary-button"
-              onClick={() => void merge()}
-              disabled={!ready || status.kind === 'merging'}
-            >
-              {status.kind === 'merging' ? 'Merging…' : `Merge ${items.length} PDFs`}
-            </button>
-            {items.length < 2 && <p className="merge__note">Add at least one more PDF.</p>}
-            {items.some((item) => item.problem) && (
-              <p className="merge__note">Remove the files marked ⚠ to continue.</p>
-            )}
-          </div>
-        </section>
+  const status_ = (
+    <div role="status" aria-live="polite" className="outcome">
+      {status.kind === 'done' && (
+        <ResultCard
+          output={pdfOutput(status.bytes, OUTPUT_NAME, status.pages)}
+          title={`Merged into ${OUTPUT_NAME}`}
+          toolId="merge"
+        />
       )}
-
-      <div role="status" aria-live="polite" className="merge__status">
-        {status.kind === 'done' && (
-          <div className="summary">
-            <p className="summary__name">
-              Merged into {OUTPUT_NAME}{' '}
-              <span className="summary__size">
-                ({status.pages} pages, {formatBytes(status.bytes.length)})
-              </span>
-            </p>
-            <p className="summary__next">It’s in your downloads folder.</p>
-            <button
-              type="button"
-              className="quiet-button"
-              onClick={() => downloadPdf(status.bytes, OUTPUT_NAME)}
-            >
-              Download again
-            </button>
-          </div>
-        )}
-        {status.kind === 'failed' && (
-          <div className="summary summary--error">
+      {status.kind === 'failed' && (
+        <div className="summary summary--error">
+          <div className="summary__head">
+            <Icon name="warning" size={22} className="summary__icon" />
             <p>{status.message}</p>
           </div>
-        )}
+        </div>
+      )}
+    </div>
+  );
+
+  if (items.length === 0) {
+    return (
+      <div className="workspace" data-state="empty">
+        {picker('sheet')}
+        {status_}
       </div>
-    </>
+    );
+  }
+
+  return (
+    <div className="workspace" data-state="ready">
+      <Workspace
+        stageLabel="Files to merge"
+        stage={
+          <section className="merge" aria-labelledby="merge-order">
+            <h2 id="merge-order" className="merge__title">
+              Order
+            </h2>
+            <p className="merge__help">The merged PDF follows this order, top to bottom.</p>
+            <ol className="merge__list">
+              {items.map((item, index) => (
+                <li
+                  key={item.id}
+                  className="merge__item"
+                  data-problem={item.problem ? '' : undefined}
+                >
+                  <span className="merge__position" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  {item.problem ? <span className="first-page" /> : <FirstPage file={item.file} />}
+                  <div className="merge__file">
+                    <span className="merge__name">{item.file.name}</span>
+                    <span className="merge__meta">
+                      {item.problem && <Icon name="warning" size={16} />}
+                      {item.problem ??
+                        (item.pages === null
+                          ? 'Counting pages…'
+                          : `${item.pages} page${item.pages === 1 ? '' : 's'}, ${formatBytes(item.file.size)}`)}
+                    </span>
+                  </div>
+                  <div className="merge__actions">
+                    <button
+                      type="button"
+                      className="quiet-button"
+                      onClick={() => move(index, -1)}
+                      disabled={index === 0}
+                      aria-label={`Move ${item.file.name} up`}
+                    >
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      className="quiet-button"
+                      onClick={() => move(index, 1)}
+                      disabled={index === items.length - 1}
+                      aria-label={`Move ${item.file.name} down`}
+                    >
+                      Down
+                    </button>
+                    <button
+                      type="button"
+                      className="quiet-button"
+                      onClick={() => remove(item.id)}
+                      aria-label={`Remove ${item.file.name}`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {picker('inline')}
+          </section>
+        }
+        panel={
+          <div className="options">
+            <p className="options__total">
+              {items.length} PDF{items.length === 1 ? '' : 's'}
+              {totalPages > 0 && `, ${totalPages} page${totalPages === 1 ? '' : 's'} in all`}
+            </p>
+            <div className="run">
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => void merge()}
+                disabled={!ready || status.kind === 'merging'}
+              >
+                {status.kind === 'merging' && <span className="spinner" aria-hidden="true" />}
+                {status.kind === 'merging'
+                  ? 'Merging…'
+                  : items.length < 2
+                    ? 'Merge PDFs'
+                    : `Merge ${items.length} PDFs`}
+              </button>
+              {items.length < 2 && <p className="run__note">Add at least one more PDF.</p>}
+              {items.some((item) => item.problem) && (
+                <p className="run__note">Remove the files marked with a warning to continue.</p>
+              )}
+            </div>
+            {status_}
+          </div>
+        }
+      />
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
-import type { ToolInfo } from '../tools/registry';
+import { groupOf, type ToolInfo } from '../tools/registry';
+import { Icon, ToolIcon } from './Icon';
 
 /** The frame around every tool: way back, title, and the tool's own page, loaded on demand. */
 export function ToolPage({ tool }: { readonly tool: ToolInfo }) {
@@ -16,21 +17,24 @@ export function ToolPage({ tool }: { readonly tool: ToolInfo }) {
   }, [tool]);
 
   return (
-    <section className="tool" aria-labelledby="tool-title">
-      <a className="tool__back" href="#/">
-        All tools
-      </a>
-      <h1 id="tool-title" className="tool__title" ref={heading} tabIndex={-1}>
-        {tool.name}
-      </h1>
-      <p className="tool__lede">{tool.summary}</p>
-      {Tool ? (
-        <Suspense fallback={<p className="reading">Loading…</p>}>
-          <Tool />
-        </Suspense>
-      ) : (
-        <p className="tool__lede">This tool is coming in {tool.release}.</p>
-      )}
+    <section className="tool" data-group={tool.group} aria-labelledby="tool-title">
+      <div className="tool__crumbs">
+        <a className="tool__back" href="#/">
+          <Icon name="back" size={16} />
+          All tools
+        </a>
+        <span className="tool__group">{groupOf(tool).name}</span>
+      </div>
+      <header className="tool__head">
+        <ToolIcon id={tool.id} size={32} className="tool__icon" />
+        <h1 id="tool-title" className="tool__title" ref={heading} tabIndex={-1}>
+          {tool.name}
+        </h1>
+        <p className="tool__lede">{tool.summary}</p>
+      </header>
+      <Suspense fallback={<p className="reading tool__loading">Loading…</p>}>
+        <Tool />
+      </Suspense>
     </section>
   );
 }

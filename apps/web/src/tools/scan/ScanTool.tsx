@@ -1,9 +1,11 @@
+import { ToolIcon } from '../../components/Icon';
 import type { PageSizeChoice } from '@inkstay/core';
 import { useEffect, useRef, useState } from 'react';
 import { imagesToPdfFiles } from '../../workers/core-client';
 import { failureMessage } from '../messages';
 import { Choice } from '../shared/Choice';
 import { pdfOutput, RunAction } from '../shared/RunAction';
+import { Workspace } from '../shared/Workspace';
 
 interface Shot {
   readonly id: number;
@@ -115,133 +117,150 @@ export default function ScanTool() {
   }
 
   return (
-    <div className="workspace">
-      <div className="scan">
-        {camera.state === 'on' ? (
+    <div className="workspace" data-state="ready">
+      <Workspace
+        stageLabel="Camera and pages"
+        stage={
           <>
-            <video
-              ref={video}
-              className="scan__video"
-              playsInline
-              muted
-              aria-label="Camera preview"
-            />
-            <div className="toolbar">
-              <button type="button" className="primary-button" onClick={() => void capture()}>
-                Take photo of page {shots.length + 1}
-              </button>
-              <button
-                type="button"
-                className="quiet-button"
-                onClick={() => setCamera({ state: 'off' })}
-              >
-                Turn camera off
-              </button>
+            <div className="scan">
+              {camera.state === 'on' ? (
+                <>
+                  <video
+                    ref={video}
+                    className="scan__video"
+                    playsInline
+                    muted
+                    aria-label="Camera preview"
+                  />
+                  <div className="toolbar">
+                    <button type="button" className="primary-button" onClick={() => void capture()}>
+                      Take photo of page {shots.length + 1}
+                    </button>
+                    <button
+                      type="button"
+                      className="quiet-button"
+                      onClick={() => setCamera({ state: 'off' })}
+                    >
+                      Turn camera off
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="run scan__start">
+                  <ToolIcon id="scan" size={40} className="scan__mark" />
+                  <button
+                    type="button"
+                    className="primary-button"
+                    disabled={camera.state === 'starting'}
+                    onClick={() => void start()}
+                  >
+                    {camera.state === 'starting' ? 'Starting the camera…' : 'Start the camera'}
+                  </button>
+                  <p className="run__note">
+                    The video stays in this tab. Nothing is recorded or uploaded.
+                  </p>
+                </div>
+              )}
+              {camera.state === 'failed' && (
+                <div className="summary summary--error" role="alert">
+                  <p>{camera.message}</p>
+                </div>
+              )}
             </div>
+            {shots.length > 0 && (
+              <section aria-labelledby="scan-pages">
+                <h2 id="scan-pages" className="options__title">
+                  Pages
+                </h2>
+                <ol className="file-list">
+                  {shots.map((shot, index) => (
+                    <li key={shot.id} className="file-list__item">
+                      <img className="file-list__thumb" src={shot.url} alt="" />
+                      <div className="file-list__file">
+                        <span className="file-list__name">Page {index + 1}</span>
+                      </div>
+                      <div className="file-list__actions">
+                        <button
+                          type="button"
+                          className="quiet-button"
+                          onClick={() => move(index, -1)}
+                          disabled={index === 0}
+                          aria-label={`Move page ${index + 1} up`}
+                        >
+                          Up
+                        </button>
+                        <button
+                          type="button"
+                          className="quiet-button"
+                          onClick={() => move(index, 1)}
+                          disabled={index === shots.length - 1}
+                          aria-label={`Move page ${index + 1} down`}
+                        >
+                          Down
+                        </button>
+                        <button
+                          type="button"
+                          className="quiet-button"
+                          onClick={() => remove(shot)}
+                          aria-label={`Remove page ${index + 1}`}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
           </>
-        ) : (
-          <div className="run">
-            <button
-              type="button"
-              className="primary-button"
-              disabled={camera.state === 'starting'}
-              onClick={() => void start()}
-            >
-              {camera.state === 'starting' ? 'Starting the camera…' : 'Start the camera'}
-            </button>
-            <p className="run__note">
-              The video stays in this tab. Nothing is recorded or uploaded.
-            </p>
+        }
+        panel={
+          <div className="options">
+            <Choice
+              legend="Look"
+              value={look}
+              onChange={setLook}
+              options={[
+                { value: 'document', label: 'Document (black and white, crisp)' },
+                { value: 'photo', label: 'Photo (colour, as seen)' },
+              ]}
+            />
+            {shots.length > 0 ? (
+              <>
+                <Choice
+                  legend="Page size"
+                  value={size}
+                  onChange={setSize}
+                  options={[
+                    { value: 'a4', label: 'A4' },
+                    { value: 'letter', label: 'US Letter' },
+                    { value: 'fit', label: 'Same as each photo' },
+                  ]}
+                />
+                <RunAction
+                  label={`Make a PDF of ${shots.length} page${shots.length === 1 ? '' : 's'}`}
+                  workingLabel="Making the PDF…"
+                  run={async () => {
+                    const result = await imagesToPdfFiles(
+                      shots.map((s) => s.file),
+                      { pageSize: size, margin: 0 },
+                    );
+                    if (!result.ok) return { ok: false, message: failureMessage(result) };
+                    return { ok: true, output: pdfOutput(result.bytes, 'scan.pdf', shots.length) };
+                  }}
+                />
+              </>
+            ) : (
+              <p className="options__note">
+                Take a photo of each page. They’ll appear here in order.
+              </p>
+            )}
           </div>
-        )}
-        {camera.state === 'failed' && (
-          <div className="summary summary--error" role="alert">
-            <p>{camera.message}</p>
-          </div>
-        )}
-        <Choice
-          legend="Look"
-          value={look}
-          onChange={setLook}
-          options={[
-            { value: 'document', label: 'Document (black and white, crisp)' },
-            { value: 'photo', label: 'Photo (colour, as seen)' },
-          ]}
-        />
-      </div>
+        }
+      />
       <p className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </p>
-
-      {shots.length > 0 && (
-        <div className="options">
-          <section aria-labelledby="scan-pages">
-            <h2 id="scan-pages" className="options__title">
-              Pages
-            </h2>
-            <ol className="file-list">
-              {shots.map((shot, index) => (
-                <li key={shot.id} className="file-list__item">
-                  <img className="file-list__thumb" src={shot.url} alt="" />
-                  <div className="file-list__file">
-                    <span className="file-list__name">Page {index + 1}</span>
-                  </div>
-                  <div className="file-list__actions">
-                    <button
-                      type="button"
-                      className="quiet-button"
-                      onClick={() => move(index, -1)}
-                      disabled={index === 0}
-                      aria-label={`Move page ${index + 1} up`}
-                    >
-                      Up
-                    </button>
-                    <button
-                      type="button"
-                      className="quiet-button"
-                      onClick={() => move(index, 1)}
-                      disabled={index === shots.length - 1}
-                      aria-label={`Move page ${index + 1} down`}
-                    >
-                      Down
-                    </button>
-                    <button
-                      type="button"
-                      className="quiet-button"
-                      onClick={() => remove(shot)}
-                      aria-label={`Remove page ${index + 1}`}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-          <Choice
-            legend="Page size"
-            value={size}
-            onChange={setSize}
-            options={[
-              { value: 'a4', label: 'A4' },
-              { value: 'letter', label: 'US Letter' },
-              { value: 'fit', label: 'Same as each photo' },
-            ]}
-          />
-          <RunAction
-            label={`Make a PDF of ${shots.length} page${shots.length === 1 ? '' : 's'}`}
-            workingLabel="Making the PDF…"
-            run={async () => {
-              const result = await imagesToPdfFiles(
-                shots.map((s) => s.file),
-                { pageSize: size, margin: 0 },
-              );
-              if (!result.ok) return { ok: false, message: failureMessage(result) };
-              return { ok: true, output: pdfOutput(result.bytes, 'scan.pdf', shots.length) };
-            }}
-          />
-        </div>
-      )}
     </div>
   );
 }

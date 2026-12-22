@@ -18,7 +18,7 @@ async function download(page: Page, button: string) {
 test('protect, then unlock with the password, keeping form values', async ({ page }) => {
   await openTool(page, 'Protect', 'protect');
   await page
-    .getByLabel('choose a file')
+    .getByLabel('Choose a PDF')
     .setInputFiles([await formWithField('form.pdf', 'name', 'Alice')]);
   await page.getByLabel('Password to open the PDF').fill('open sesame');
   await page.getByLabel('Type it again').fill('open sesamE');
@@ -36,7 +36,7 @@ test('protect, then unlock with the password, keeping form values', async ({ pag
     mimeType: 'application/pdf',
     buffer: locked.bytes,
   };
-  await page.getByLabel('choose a file').setInputFiles([lockedFile]);
+  await page.getByLabel('Choose a PDF').setInputFiles([lockedFile]);
   await page.getByLabel('Password', { exact: true }).fill('wrong');
   await page.getByRole('button', { name: 'Unlock PDF' }).click();
   await expect(page.getByText('That password isn’t right.')).toBeVisible();
@@ -50,9 +50,7 @@ test('protect, then unlock with the password, keeping form values', async ({ pag
 
 test('unlock explains a file that has no password', async ({ page }) => {
   await openTool(page, 'Unlock', 'unlock');
-  await page
-    .getByLabel('choose a file')
-    .setInputFiles([await formWithField('plain.pdf', 'a', 'b')]);
+  await page.getByLabel('Choose a PDF').setInputFiles([await formWithField('plain.pdf', 'a', 'b')]);
   await expect(page.getByText('This PDF isn’t password-protected')).toBeVisible();
 });
 
@@ -64,7 +62,7 @@ test('repair recovers the pages of a file that was cut off', async ({ page }) =>
 
   await openTool(page, 'Repair', 'repair');
   await page
-    .getByLabel('choose a file')
+    .getByLabel('Choose a PDF')
     .setInputFiles([{ name: 'broken.pdf', mimeType: 'application/pdf', buffer: broken }]);
   await expect(page.getByRole('button', { name: 'Repair PDF' })).toBeEnabled();
 

@@ -42,7 +42,7 @@ test('make a scanned page searchable, with nothing fetched from other sites', as
   const scan = Buffer.from(await doc.save());
 
   await page
-    .getByLabel('choose a file')
+    .getByLabel('Choose a PDF')
     .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: scan }]);
   const downloadPromise = page.waitForEvent('download', { timeout: 110_000 });
   await page.getByRole('button', { name: 'Make searchable' }).click();

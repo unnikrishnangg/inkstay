@@ -14,7 +14,10 @@ type DropState =
       readonly extraFiles: number;
     };
 
-/** The home page's file reader: shows what's inside a PDF. Nothing is sent anywhere. */
+/**
+ * The home page's file-first route: choose a PDF, see what's inside it, then pick a tool and find
+ * it already open there. Nothing is sent anywhere.
+ */
 export function FileDrop() {
   const [state, setState] = useState<DropState>({ kind: 'idle' });
 
@@ -26,27 +29,40 @@ export function FileDrop() {
     if (!file) return;
     setState({ kind: 'reading', file });
     const result = await inspectFile(file);
-    if (result.ok && !result.summary.isEncrypted) handoff.set(file);
+    // A locked file goes along too: Unlock can open it, and other tools explain why they can't.
+    if (result.ok) handoff.set(file);
     else handoff.clear();
     setState({ kind: 'read', file, result, extraFiles: files.length - 1 });
   }
 
+  function clear() {
+    handoff.clear();
+    setState({ kind: 'idle' });
+  }
+
   return (
-    <>
-      <FilePicker
-        accept="application/pdf,.pdf"
-        multiple
-        dropPrompt="Drop a PDF here, or"
-        chooseLabel="choose a file"
-        hint="Your file is read by this page only. It isn’t sent anywhere."
-        onFiles={(files) => void open(files)}
-      />
+    <div className="file-first">
+      {state.kind !== 'read' && (
+        <FilePicker
+          variant="inline"
+          accept="application/pdf,.pdf"
+          multiple
+          chooseLabel="Choose a PDF"
+          dropPrompt="or drop it here, then pick a tool"
+          onFiles={(files) => void open(files)}
+        />
+      )}
       <div role="status" aria-live="polite" className="drop__result">
         {state.kind === 'reading' && <p className="reading">Reading {state.file.name}…</p>}
         {state.kind === 'read' && (
-          <FileSummary file={state.file} result={state.result} extraFiles={state.extraFiles} />
+          <FileSummary
+            file={state.file}
+            result={state.result}
+            extraFiles={state.extraFiles}
+            onClear={clear}
+          />
         )}
       </div>
-    </>
+    </div>
   );
 }

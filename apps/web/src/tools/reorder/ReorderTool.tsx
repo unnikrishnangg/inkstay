@@ -1,5 +1,6 @@
 import type { PdfSummary } from '@inkstay/core';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { Icon } from '../../components/Icon';
 import { PageThumb } from '../../pdf/PageThumb';
 import { usePdfDocument } from '../../pdf/usePdfDocument';
 import type { PDFDocumentProxy } from '../../pdf/pdfjs';
@@ -10,7 +11,7 @@ import { outputName, toOutcome } from '../shared/outcome';
 
 export default function ReorderTool() {
   return (
-    <SingleFileTool>
+    <SingleFileTool layout="wide">
       {(file, summary) => <ReorderPages file={file} summary={summary} />}
     </SingleFileTool>
   );
@@ -118,7 +119,7 @@ function ReorderPages({ file, summary }: { readonly file: File; readonly summary
                 disabled={position === 0}
                 aria-label={`Move page ${page + 1} earlier`}
               >
-                ←
+                <Icon name="back" size={18} />
               </button>
               <button
                 type="button"
@@ -130,7 +131,7 @@ function ReorderPages({ file, summary }: { readonly file: File; readonly summary
                 disabled={position === order.length - 1}
                 aria-label={`Move page ${page + 1} later`}
               >
-                →
+                <Icon name="forward" size={18} />
               </button>
             </span>
           </li>

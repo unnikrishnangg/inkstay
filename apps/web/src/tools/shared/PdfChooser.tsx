@@ -1,5 +1,6 @@
 import { FilePicker } from '../../components/FilePicker';
 import { formatBytes } from '../../components/FileSummary';
+import { Icon } from '../../components/Icon';
 import type { PdfFile } from './usePdfFile';
 
 interface Props {
@@ -8,20 +9,23 @@ interface Props {
   readonly hint?: string;
 }
 
+export const DEFAULT_HINT = 'It’s read in this tab and never uploaded.';
+
 /** Pick one PDF, then show which one is being worked on, with a way to change it. */
 export function PdfChooser({ pdf, onChoose, hint }: Props) {
   if (pdf.state === 'empty') {
     return (
       <FilePicker
         accept="application/pdf,.pdf"
-        dropPrompt="Drop a PDF here, or"
-        chooseLabel="choose a file"
-        hint={hint ?? 'It’s read in this tab and never uploaded.'}
+        chooseLabel="Choose a PDF"
+        dropPrompt="or drop it here"
+        hint={hint ?? DEFAULT_HINT}
         onFiles={(files) => onChoose(files[0])}
       />
     );
   }
 
+  const problem = pdf.state === 'problem';
   const detail =
     pdf.state === 'reading'
       ? 'Reading…'
@@ -32,7 +36,8 @@ export function PdfChooser({ pdf, onChoose, hint }: Props) {
           : `${pdf.summary.pageCount} page${pdf.summary.pageCount === 1 ? '' : 's'}, ${formatBytes(pdf.file.size)}`;
 
   return (
-    <div className="chosen" data-problem={pdf.state === 'problem' || undefined}>
+    <div className="chosen" data-problem={problem || undefined}>
+      <Icon name={problem ? 'warning' : 'file'} size={22} className="chosen__icon" />
       <div className="chosen__file">
         <span className="chosen__name">{pdf.file.name}</span>
         <span className="chosen__meta">{detail}</span>

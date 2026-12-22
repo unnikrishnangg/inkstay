@@ -17,3 +17,7 @@ test-results/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Design tooling: local caches only
+**/.impeccable/hook.cache.json
+**/.impeccable/config.local.json

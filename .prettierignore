@@ -2,3 +2,6 @@ pnpm-lock.yaml
 **/dist
 **/coverage
 fixtures/**/*.pdf
+
+# Written by design tooling
+**/.impeccable

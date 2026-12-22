@@ -9,14 +9,36 @@ test('home page explains the promise and lists the tools', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'PDF tools that never upload your file.',
   );
-  await expect(page.getByRole('heading', { level: 3, name: 'Organise' })).toBeVisible();
-  await expect(page.getByText('Merge', { exact: true })).toBeVisible();
-  await expect(page.getByText('Open merge')).toBeVisible();
+  const tiles = page.locator('.tiles');
+  await expect(tiles.getByRole('link')).toHaveCount(23);
+  await expect(tiles.getByRole('link', { name: /^Merge/ })).toBeVisible();
+
+  // Filtering by job narrows the list, and says what the group is for.
+  await page.getByRole('button', { name: 'Organise' }).click();
+  await expect(page.getByRole('button', { name: 'Organise' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(tiles.getByRole('link')).toHaveCount(7);
+  await expect(tiles.getByRole('link', { name: /^Compress/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'All tools' }).click();
+  await expect(tiles.getByRole('link')).toHaveCount(23);
+});
+
+test('the header menu lists every tool and opens one', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tools', exact: true }).click();
+  const menu = page.locator('#tool-menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link')).toHaveCount(23);
+  await menu.getByRole('link', { name: 'Redact' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Redact' })).toBeVisible();
+  await expect(menu).toBeHidden();
 });
 
 test('reading a PDF shows what is inside it, using the core worker', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('choose a file').setInputFiles(await sampleForm());
+  await page.getByLabel('Choose a PDF').setInputFiles(await sampleForm());
 
   const status = page.getByRole('status');
   await expect(status).toContainText('sample-form.pdf');
@@ -32,7 +54,7 @@ test('reading a PDF shows what is inside it, using the core worker', async ({ pa
 
 test('a file that is not a PDF gets a clear message', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('choose a file').setInputFiles(notAPdf());
+  await page.getByLabel('Choose a PDF').setInputFiles(notAPdf());
 
   await expect(page.getByRole('status')).toContainText('That file isn’t a PDF');
 });
@@ -67,14 +89,22 @@ test('keyboard users can skip to the tools and reach the file picker', async ({ 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Inkstay' })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Tools', exact: true })).toBeFocused();
+  for (const name of ['Merge', 'Split', 'Compress', 'Fill & sign']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('banner').getByRole('link', { name, exact: true })).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Files stay on this device' })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('choose a file')).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Source code on GitHub' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Choose a PDF')).toBeFocused();
 });
 
 test('has no detectable accessibility violations', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('choose a file').setInputFiles(await sampleForm());
+  await page.getByLabel('Choose a PDF').setInputFiles(await sampleForm());
   await expect(page.getByRole('status')).toContainText('fillable fields');
 
   const results = await new AxeBuilder({ page })

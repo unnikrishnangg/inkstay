@@ -20,7 +20,7 @@ test.describe('the file never leaves the device', () => {
     });
 
     await page.goto('/');
-    await page.getByLabel('choose a file').setInputFiles(await pdfWithMarker());
+    await page.getByLabel('Choose a PDF').setInputFiles(await pdfWithMarker());
     await expect(page.getByRole('status')).toContainText('private.pdf');
     await expect(page.getByRole('status')).toContainText('US Letter');
 
@@ -77,7 +77,7 @@ test.describe('the file never leaves the device', () => {
 
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    await page.getByLabel('choose a file').setInputFiles(await pdfWithMarker());
+    await page.getByLabel('Choose a PDF').setInputFiles(await pdfWithMarker());
     await expect(page.getByRole('status')).toContainText('US Letter');
 
     expect(problems).toEqual([]);

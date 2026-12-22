@@ -394,72 +394,118 @@ export function PageEditor({ file, summary, mode }: Props) {
   const fillable = fields.filter((f) => f.kind !== 'other' && !f.readOnly).length;
 
   return (
-    <>
-      <div className="editor-toolbar" role="toolbar" aria-label="Add to the page">
-        {TOOLS[mode].map((t) => (
-          <button
-            key={t}
-            type="button"
-            className="quiet-button"
-            aria-pressed={tool === t}
-            onClick={() => choose(t)}
-          >
-            {TOOL_LABELS[t]}
-          </button>
-        ))}
-        {signature && (
-          <button
-            type="button"
-            className="quiet-button"
-            onClick={() => setSigning({ page: -1, x: 0, y: 0 })}
-          >
-            New signature
-          </button>
-        )}
-        <input
-          ref={picker}
-          type="file"
-          accept="image/*"
-          className="visually-hidden"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(e) => {
-            const chosen = e.currentTarget.files?.[0];
-            e.currentTarget.value = '';
-            if (chosen) void choosePicture(chosen);
-          }}
-        />
-      </div>
-      <p className="options__note">
-        {tool
-          ? `Click on a page to place the ${TOOL_LABELS[tool].toLowerCase()}, or use “Place” above a page. Press the button again to stop.`
-          : fillable > 0
-            ? `This PDF has ${fillable} form field${fillable === 1 ? '' : 's'}: type straight into them. Use the buttons above to add anything else.`
-            : 'Choose what to add, then click where it should go. Drag items to move them; select one and use the arrow keys for fine moves.'}
-        {mode === 'annotate' &&
-          tool === 'whiteout' &&
-          ' White-out covers what’s underneath; the covered text is still in the file. Use Redact to remove it.'}
-      </p>
+    <div className="editor" data-mode={mode}>
+      <div className="editor__side">
+        <div className="editor__tools">
+          <div className="editor-toolbar" role="toolbar" aria-label="Add to the page">
+            {TOOLS[mode].map((t) => (
+              <button
+                key={t}
+                type="button"
+                className="quiet-button"
+                aria-pressed={tool === t}
+                onClick={() => choose(t)}
+              >
+                {TOOL_LABELS[t]}
+              </button>
+            ))}
+            {signature && (
+              <button
+                type="button"
+                className="quiet-button"
+                onClick={() => setSigning({ page: -1, x: 0, y: 0 })}
+              >
+                New signature
+              </button>
+            )}
+            <input
+              ref={picker}
+              type="file"
+              accept="image/*"
+              className="visually-hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => {
+                const chosen = e.currentTarget.files?.[0];
+                e.currentTarget.value = '';
+                if (chosen) void choosePicture(chosen);
+              }}
+            />
+          </div>
+          <p className="options__note">
+            {tool
+              ? `Click on a page to place the ${TOOL_LABELS[tool].toLowerCase()}, or use “Place” above a page. Press the button again to stop.`
+              : fillable > 0
+                ? `This PDF has ${fillable} form field${fillable === 1 ? '' : 's'}: type straight into them. Use the buttons above to add anything else.`
+                : 'Choose what to add, then click where it should go. Drag items to move them; select one and use the arrow keys for fine moves.'}
+            {mode === 'annotate' &&
+              tool === 'whiteout' &&
+              ' White-out covers what’s underneath; the covered text is still in the file. Use Redact to remove it.'}
+          </p>
 
-      {mode === 'redact' && (
-        <div className="redact-find">
-          <TextField
-            label="Find and redact"
-            value={query}
-            onChange={setQuery}
-            hint="Marks every place this text appears. Check the boxes before saving."
-          />
-          <button
-            type="button"
-            className="quiet-button"
-            disabled={!query.trim() || pages.length === 0}
-            onClick={() => void findAndMark()}
-          >
-            Mark every match
-          </button>
+          {mode === 'redact' && (
+            <div className="redact-find">
+              <TextField
+                label="Find and redact"
+                value={query}
+                onChange={setQuery}
+                hint="Marks every place this text appears. Check the boxes before saving."
+              />
+              <button
+                type="button"
+                className="quiet-button"
+                disabled={!query.trim() || pages.length === 0}
+                onClick={() => void findAndMark()}
+              >
+                Mark every match
+              </button>
+            </div>
+          )}
         </div>
-      )}
-
+        <div className="editor-save">
+          {mode === 'redact' && (
+            <>
+              <p className="options__note">
+                Redacted pages are saved as pictures with the marked areas blacked out, and their
+                text, links and form fields are removed from the file. Text on those pages can’t be
+                selected afterwards.
+              </p>
+              <label className="choice__option">
+                <input
+                  type="checkbox"
+                  checked={scrub}
+                  onChange={(e) => setScrub(e.currentTarget.checked)}
+                />
+                <span>
+                  Also remove hidden information: document properties, bookmarks, attachments
+                </span>
+              </label>
+            </>
+          )}
+          {mode === 'fill' && fillable > 0 && (
+            <label className="choice__option">
+              <input
+                type="checkbox"
+                checked={flatten}
+                onChange={(e) => setFlatten(e.currentTarget.checked)}
+              />
+              <span>Lock the answers so they can’t be changed (flatten)</span>
+            </label>
+          )}
+          <RunAction
+            label="Save PDF"
+            workingLabel="Saving…"
+            blocked={
+              changed
+                ? undefined
+                : mode === 'fill'
+                  ? 'Fill in a field or add something first.'
+                  : 'Add something first.'
+            }
+            run={save}
+          />
+        </div>
+      </div>
       <div className="editor-pages" ref={container}>
         {view.state === 'loading' || (view.state === 'ready' && pages.length === 0) ? (
           <p className="reading">Drawing the pages…</p>
@@ -520,50 +566,6 @@ export function PageEditor({ file, summary, mode }: Props) {
           else setTool('signature');
         }}
       />
-
-      <div className="editor-save">
-        {mode === 'redact' && (
-          <>
-            <p className="options__note">
-              Redacted pages are saved as pictures with the marked areas blacked out, and their
-              text, links and form fields are removed from the file. Text on those pages can’t be
-              selected afterwards.
-            </p>
-            <label className="choice__option">
-              <input
-                type="checkbox"
-                checked={scrub}
-                onChange={(e) => setScrub(e.currentTarget.checked)}
-              />
-              <span>
-                Also remove hidden information: document properties, bookmarks, attachments
-              </span>
-            </label>
-          </>
-        )}
-        {mode === 'fill' && fillable > 0 && (
-          <label className="choice__option">
-            <input
-              type="checkbox"
-              checked={flatten}
-              onChange={(e) => setFlatten(e.currentTarget.checked)}
-            />
-            <span>Lock the answers so they can’t be changed (flatten)</span>
-          </label>
-        )}
-        <RunAction
-          label="Save PDF"
-          workingLabel="Saving…"
-          blocked={
-            changed
-              ? undefined
-              : mode === 'fill'
-                ? 'Fill in a field or add something first.'
-                : 'Add something first.'
-          }
-          run={save}
-        />
-      </div>
-    </>
+    </div>
   );
 }

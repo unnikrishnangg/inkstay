@@ -11,7 +11,7 @@ async function openTool(page: Page, name: string, hash: string) {
 }
 
 async function choosePdf(page: Page, file: FilePayload, pages: number) {
-  await page.getByLabel('choose a file').setInputFiles([file]);
+  await page.getByLabel('Choose a PDF').setInputFiles([file]);
   await expect(page.getByText(`${pages} page${pages === 1 ? '' : 's'}, `)).toBeVisible();
 }
 
@@ -192,7 +192,7 @@ test('images to PDF makes one page per image, WebP included', async ({ page }) =
       return canvas.toDataURL(type).split(',')[1] ?? '';
     }),
   );
-  await page.getByLabel('choose images').setInputFiles([
+  await page.getByLabel(/Choose images|Add more images/).setInputFiles([
     { name: 'wide.png', mimeType: 'image/png', buffer: Buffer.from(png ?? '', 'base64') },
     { name: 'wide.webp', mimeType: 'image/webp', buffer: Buffer.from(webp ?? '', 'base64') },
   ]);
@@ -208,18 +208,59 @@ test('images to PDF makes one page per image, WebP included', async ({ page }) =
 
 test('a PDF chosen on the home page is ready in the tool opened next', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('choose a file').setInputFiles([await pagesOfWidth('carried.pdf', 1, 2)]);
+  await page.getByLabel('Choose a PDF').setInputFiles([await pagesOfWidth('carried.pdf', 1, 2)]);
   await expect(page.getByText('Pick a tool below.')).toBeVisible();
-  await page.getByRole('link', { name: /^Rotate pages/ }).click();
+  await page
+    .locator('.tiles')
+    .getByRole('link', { name: /^Rotate pages/ })
+    .click();
 
   await expect(page.getByText('carried.pdf')).toBeVisible();
   await expect(page.getByText('2 pages, ')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Rotate pages' })).toBeEnabled();
 });
 
+test('a saved PDF can be carried straight into another tool', async ({ page }) => {
+  await openTool(page, 'Rotate pages', 'rotate');
+  await choosePdf(page, await pagesOfWidth('chain.pdf', 300, 400, 500), 3);
+  await run(page, 'Rotate pages');
+
+  const next = page.getByRole('status').getByRole('link', { name: 'Compress' });
+  await expect(next).toBeVisible();
+  await next.click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Compress' })).toBeVisible();
+  await expect(page.getByText('chain-rotated.pdf')).toBeVisible();
+  await expect(page.getByText('3 pages, ')).toBeVisible();
+});
+
+test('pages fit a phone screen without sideways scrolling', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  for (const hash of ['', '#/merge', '#/compress', '#/fill-sign', '#/compare', '#/scan']) {
+    await page.goto(`/${hash}`);
+    await expect(page.locator('h1')).toBeVisible();
+    if (hash === '#/compress' || hash === '#/fill-sign') {
+      await page
+        .getByLabel('Choose a PDF')
+        .setInputFiles([await pagesOfWidth('phone.pdf', 400, 600)]);
+      await expect(page.getByText('2 pages, ')).toBeVisible();
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `${hash || 'home'} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+  await context.close();
+});
+
 test('every tool on the home page opens a working page', async ({ page }) => {
   await page.goto('/');
-  const links = page.locator('.field__link');
+  const links = page.locator('.tile__link');
   const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
   expect(hrefs.length).toBeGreaterThanOrEqual(23);
   for (const href of hrefs) {

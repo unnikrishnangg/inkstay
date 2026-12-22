@@ -129,15 +129,21 @@ export default function CompareTool() {
   const differing = run.state === 'done' ? run.pages.filter((p) => p.status !== 'same') : [];
 
   return (
-    <div className="workspace">
-      <h2 className="options__title compare__label">Original</h2>
-      <PdfChooser pdf={before} onChoose={chooseBefore} hint="The earlier version." />
-      <h2 className="options__title compare__label">Changed version</h2>
-      <PdfChooser
-        pdf={after}
-        onChoose={chooseAfter}
-        hint="The later version. Both stay on this device."
-      />
+    <div className="workspace compare" data-state={ready ? 'ready' : 'empty'}>
+      <div className="compare__pair">
+        <div className="compare__side">
+          <h2 className="compare__label">Original</h2>
+          <PdfChooser pdf={before} onChoose={chooseBefore} hint="The earlier version." />
+        </div>
+        <div className="compare__side">
+          <h2 className="compare__label">Changed version</h2>
+          <PdfChooser
+            pdf={after}
+            onChoose={chooseAfter}
+            hint="The later version. Both stay on this device."
+          />
+        </div>
+      </div>
 
       <div className="run compare__run">
         <button
@@ -146,6 +152,7 @@ export default function CompareTool() {
           disabled={!ready || run.state === 'working'}
           onClick={() => void compare()}
         >
+          {run.state === 'working' && <span className="spinner" aria-hidden="true" />}
           {run.state === 'working' ? run.progress : 'Compare'}
         </button>
         {!ready && <p className="run__note">Choose both PDFs to compare them.</p>}

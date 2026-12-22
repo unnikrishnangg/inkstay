@@ -14,7 +14,7 @@ async function contract(name: string, lines: string[][]): Promise<FilePayload> {
 
 test('compare finds changed words, unchanged pages and added pages', async ({ page }) => {
   await page.goto('/#/compare');
-  const pickers = page.getByLabel('choose a file');
+  const pickers = page.getByLabel('Choose a PDF');
   await pickers
     .nth(0)
     .setInputFiles([
@@ -24,7 +24,7 @@ test('compare finds changed words, unchanged pages and added pages', async ({ pa
       ]),
     ]);
   await page
-    .getByLabel('choose a file')
+    .getByLabel('Choose a PDF')
     .setInputFiles([
       await contract('v2.pdf', [
         ['The rent is 1350 euros per month.', 'Payment is due on the first day.'],
@@ -47,8 +47,8 @@ test('compare finds changed words, unchanged pages and added pages', async ({ pa
 test('identical files have no differences', async ({ page }) => {
   const file = await contract('same.pdf', [['Exactly the same.']]);
   await page.goto('/#/compare');
-  await page.getByLabel('choose a file').nth(0).setInputFiles([file]);
-  await page.getByLabel('choose a file').setInputFiles([{ ...file, name: 'same-copy.pdf' }]);
+  await page.getByLabel('Choose a PDF').nth(0).setInputFiles([file]);
+  await page.getByLabel('Choose a PDF').setInputFiles([{ ...file, name: 'same-copy.pdf' }]);
   await page.getByRole('button', { name: 'Compare' }).click();
   await expect(page.getByRole('status')).toContainText('No differences found.');
 });

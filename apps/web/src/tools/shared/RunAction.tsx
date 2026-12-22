@@ -1,14 +1,10 @@
-import { useState } from 'react';
-import { formatBytes } from '../../components/FileSummary';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Icon } from '../../components/Icon';
 import { downloadBytes } from '../../download';
+import { useRoute } from '../../router';
+import { ResultCard, type Output } from './ResultCard';
 
-export interface Output {
-  readonly name: string;
-  readonly bytes: Uint8Array;
-  readonly type: string;
-  /** What was made, e.g. "3 pages" or "4 files". */
-  readonly detail: string;
-}
+export type { Output } from './ResultCard';
 
 export type RunOutcome =
   { readonly ok: true; readonly output: Output } | { readonly ok: false; readonly message: string };
@@ -35,6 +31,17 @@ interface Props {
  */
 export function RunAction({ label, workingLabel, blocked, run }: Props) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const noteId = useId();
+  const outcome = useRef<HTMLDivElement>(null);
+
+  // The result can land below the fold of a long panel: bring it into view.
+  useEffect(() => {
+    if (status.kind === 'done' || status.kind === 'failed') {
+      outcome.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [status.kind]);
+  const route = useRoute();
+  const toolId = route.page === 'tool' ? route.toolId : '';
 
   async function start() {
     setStatus({ kind: 'working' });
@@ -61,35 +68,25 @@ export function RunAction({ label, workingLabel, blocked, run }: Props) {
           className="primary-button"
           onClick={() => void start()}
           disabled={blocked !== undefined || status.kind === 'working'}
+          aria-describedby={blocked ? noteId : undefined}
         >
+          {status.kind === 'working' && <span className="spinner" aria-hidden="true" />}
           {status.kind === 'working' ? workingLabel : label}
         </button>
-        {blocked && <p className="run__note">{blocked}</p>}
-      </div>
-      <div role="status" aria-live="polite" className="outcome">
-        {status.kind === 'done' && (
-          <div className="summary">
-            <p className="summary__name">
-              Saved {status.output.name}{' '}
-              <span className="summary__size">
-                ({status.output.detail}, {formatBytes(status.output.bytes.length)})
-              </span>
-            </p>
-            <p className="summary__next">It’s in your downloads folder.</p>
-            <button
-              type="button"
-              className="quiet-button"
-              onClick={() =>
-                downloadBytes(status.output.bytes, status.output.name, status.output.type)
-              }
-            >
-              Download again
-            </button>
-          </div>
+        {blocked && (
+          <p className="run__note" id={noteId}>
+            {blocked}
+          </p>
         )}
+      </div>
+      <div role="status" aria-live="polite" className="outcome" ref={outcome}>
+        {status.kind === 'done' && <ResultCard output={status.output} toolId={toolId} />}
         {status.kind === 'failed' && (
           <div className="summary summary--error">
-            <p>{status.message}</p>
+            <div className="summary__head">
+              <Icon name="warning" size={22} className="summary__icon" />
+              <p>{status.message}</p>
+            </div>
           </div>
         )}
       </div>

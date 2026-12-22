@@ -6,7 +6,10 @@ import { formWithField, pagesOfWidth, passwordProtected } from '../support/pdfs'
 
 async function openMerge(page: Page) {
   await page.goto('/');
-  await page.getByRole('link', { name: /^Merge/ }).click();
+  await page
+    .locator('.tiles')
+    .getByRole('link', { name: /^Merge/ })
+    .click();
   await expect(page).toHaveURL(/#\/merge$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Merge' })).toBeFocused();
 }
@@ -35,7 +38,7 @@ test('merges PDFs in the chosen order, entirely in the browser', async ({ page, 
 
   await openMerge(page);
   await page
-    .getByLabel('choose files')
+    .getByLabel(/Choose PDFs|Add more PDFs/)
     .setInputFiles([
       await pagesOfWidth('a.pdf', 100, 101),
       await pagesOfWidth('b.pdf', 200),
@@ -60,7 +63,7 @@ test('merges PDFs in the chosen order, entirely in the browser', async ({ page, 
 test('keeps form fields fillable and separate', async ({ page }) => {
   await openMerge(page);
   await page
-    .getByLabel('choose files')
+    .getByLabel(/Choose PDFs|Add more PDFs/)
     .setInputFiles([
       await formWithField('first.pdf', 'name', 'Alice'),
       await formWithField('second.pdf', 'name', 'Bob'),
@@ -80,25 +83,29 @@ test('keeps form fields fillable and separate', async ({ page }) => {
 test('explains a password-protected file and waits for it to be removed', async ({ page }) => {
   await openMerge(page);
   await page
-    .getByLabel('choose files')
+    .getByLabel(/Choose PDFs|Add more PDFs/)
     .setInputFiles([await pagesOfWidth('ok.pdf', 100), await passwordProtected('locked.pdf')]);
 
   await expect(page.getByText('This PDF is password-protected.')).toBeVisible();
   const mergeButton = page.getByRole('button', { name: 'Merge 2 PDFs' });
   await expect(mergeButton).toBeDisabled();
-  await expect(page.getByText('Remove the files marked ⚠ to continue.')).toBeVisible();
+  await expect(page.getByText('Remove the files marked with a warning to continue.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Remove locked.pdf' }).click();
-  await page.getByLabel('choose files').setInputFiles([await pagesOfWidth('ok-2.pdf', 200)]);
+  await page
+    .getByLabel(/Choose PDFs|Add more PDFs/)
+    .setInputFiles([await pagesOfWidth('ok-2.pdf', 200)]);
   await expect(page.getByRole('button', { name: 'Merge 2 PDFs' })).toBeEnabled();
 });
 
 test('asks for a second file before merging', async ({ page }) => {
   await openMerge(page);
-  await page.getByLabel('choose files').setInputFiles([await pagesOfWidth('only.pdf', 100)]);
+  await page
+    .getByLabel(/Choose PDFs|Add more PDFs/)
+    .setInputFiles([await pagesOfWidth('only.pdf', 100)]);
 
   await expect(page.getByText('Add at least one more PDF.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Merge 1 PDFs' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeDisabled();
 });
 
 test('in-page links on a tool page keep you on the tool', async ({ page }) => {
@@ -121,7 +128,7 @@ test('opening the tool directly by its address works', async ({ page }) => {
 test('merge page has no detectable accessibility violations', async ({ page }) => {
   await openMerge(page);
   await page
-    .getByLabel('choose files')
+    .getByLabel(/Choose PDFs|Add more PDFs/)
     .setInputFiles([await pagesOfWidth('a.pdf', 100), await passwordProtected('locked.pdf')]);
   await expect(page.getByText('This PDF is password-protected.')).toBeVisible();
 

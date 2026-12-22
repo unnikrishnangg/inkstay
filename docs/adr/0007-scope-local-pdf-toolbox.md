@@ -29,6 +29,11 @@ browser tab. A tool that can't run locally isn't built: there is no "send it to 
 | Optimise            | Compress (structure + image re-encoding), repair (best effort)                          | qpdf, OffscreenCanvas             |
 | Advanced (post-1.0) | Redact (real removal, by rasterising the redacted page), compare, OCR, scan with camera | PDF.js, tesseract.js (Apache-2.0) |
 
+**Update (2026-12-22):** the app now groups tools by the job people come for, in five groups:
+Organise, Sign & edit (fill & sign, edit & annotate, watermark, page numbers, flatten), Convert
+(images ↔ PDF, scan), Optimise (compress, repair, OCR, document properties) and Security (protect,
+unlock, redact, compare). All of them shipped; the grouping lives in `apps/web/src/tools/registry.ts`.
+
 **Out of scope**, and stated in the README:
 
 - Word/Excel/PowerPoint ↔ PDF: no permissively licensed browser engine has acceptable

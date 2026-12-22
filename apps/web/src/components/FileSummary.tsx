@@ -1,10 +1,11 @@
 import type { PageSummary, PdfSummary } from '@inkstay/core';
+import { toolHref } from '../router';
 import type { InspectResult } from '../workers/core-client';
+import { Icon } from './Icon';
 
 const ERROR_MESSAGES = {
   'not-a-pdf': 'That file isn’t a PDF. Choose a file that ends in .pdf.',
-  unreadable:
-    'This PDF couldn’t be read, so it may be damaged. The Repair tool will be able to help once it’s available.',
+  unreadable: 'This PDF couldn’t be read, so it may be damaged. Try Repair to recover its pages.',
   unexpected:
     'Something went wrong while reading this file. Try again, and if it keeps happening, report it on GitHub.',
 } as const;
@@ -13,14 +14,30 @@ interface Props {
   readonly file: File;
   readonly result: InspectResult;
   readonly extraFiles: number;
+  /** Put the file down, to choose another. */
+  readonly onClear: () => void;
 }
 
-export function FileSummary({ file, result, extraFiles }: Props) {
+export function FileSummary({ file, result, extraFiles, onClear }: Props) {
+  const clear = (
+    <button type="button" className="quiet-button summary__clear" onClick={onClear}>
+      <Icon name="close" size={16} />
+      Choose another file
+    </button>
+  );
+
   if (!result.ok) {
     return (
       <div className="summary summary--error">
-        <p className="summary__name">{file.name}</p>
-        <p>{ERROR_MESSAGES[result.reason]}</p>
+        <div className="summary__head">
+          <Icon name="warning" size={22} className="summary__icon" />
+          <p className="summary__name">{file.name}</p>
+          {clear}
+        </div>
+        <p className="summary__next">
+          {ERROR_MESSAGES[result.reason]}{' '}
+          {result.reason === 'unreadable' && <a href={toolHref('repair')}>Open Repair</a>}
+        </p>
       </div>
     );
   }
@@ -28,9 +45,13 @@ export function FileSummary({ file, result, extraFiles }: Props) {
   const { summary } = result;
   return (
     <div className="summary">
-      <p className="summary__name">
-        {file.name} <span className="summary__size">({formatBytes(file.size)})</span>
-      </p>
+      <div className="summary__head">
+        <Icon name="file" size={22} className="summary__icon" />
+        <p className="summary__name">
+          {file.name} <span className="summary__size">({formatBytes(file.size)})</span>
+        </p>
+        {clear}
+      </div>
       <dl className="summary__facts">
         <Fact term="Pages" value={String(summary.pageCount)} />
         {summary.pages[0] && <Fact term="Page size" value={describePageSize(summary.pages[0])} />}
@@ -41,9 +62,14 @@ export function FileSummary({ file, result, extraFiles }: Props) {
         )}
       </dl>
       <p className="summary__next">
-        {summary.isEncrypted
-          ? 'This PDF is password-protected. The Unlock tool will be able to open it once it’s ready.'
-          : 'Pick a tool below. This file will be ready in it, so you won’t need to choose it again.'}
+        {summary.isEncrypted ? (
+          <>
+            This PDF is password-protected. If you know the password,{' '}
+            <a href={toolHref('unlock')}>open Unlock</a> to remove it.
+          </>
+        ) : (
+          'Pick a tool below. This file will be ready in it, so you won’t need to choose it again.'
+        )}
       </p>
       {extraFiles > 0 && (
         <p className="summary__note">

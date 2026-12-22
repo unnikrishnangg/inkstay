@@ -44,7 +44,7 @@ test('find and redact removes the text from the file, not just from view', async
 
   await page.goto('/#/redact');
   await page
-    .getByLabel('choose a file')
+    .getByLabel('Choose a PDF')
     .setInputFiles([{ name: 'statement.pdf', mimeType: 'application/pdf', buffer: source }]);
   await expect(page.locator('.editor-page')).toHaveCount(2);
 
