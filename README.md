@@ -6,7 +6,7 @@ Merge, split, compress, protect, fill and sign PDFs without sending them anywher
 a free, open-source PDF toolbox that runs entirely on your device. There's no server to send
 your tax form, lease or medical paperwork to, because there's no server at all.
 
-**Try it: [inkstay.pages.dev](https://inkstay.pages.dev)**
+**Live demo: [inkstay.pages.dev](https://inkstay.pages.dev)**, running entirely in your browser.
 
 > **Status:** all 23 tools work. Saved profiles, offline install and form templates are next; see
 > the [roadmap](#roadmap).
