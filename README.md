@@ -6,6 +6,8 @@ Merge, split, compress, protect, fill and sign PDFs without sending them anywher
 a free, open-source PDF toolbox that runs entirely on your device. There's no server to send
 your tax form, lease or medical paperwork to, because there's no server at all.
 
+**Try it: [inkstay.pages.dev](https://inkstay.pages.dev)**
+
 > **Status:** all 23 tools work. Saved profiles, offline install and form templates are next; see
 > the [roadmap](#roadmap).
 
@@ -13,9 +15,9 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 
 - **No uploads.** Your PDF is read and written inside your browser tab.
 - **No backend, no accounts, no tracking.** No analytics, no cookies, no third-party scripts.
-- **Enforced, not just promised.** The app ships a Content-Security-Policy that stops the page
-  from contacting any server other than the one it was loaded from
-  ([why and how](docs/adr/0005-hosting-and-csp.md)).
+- **Enforced, not just promised.** The site sends a Content-Security-Policy that stops the page
+  and its workers from contacting any server other than the one it was loaded from
+  ([why and how](docs/adr/0010-hosting-on-cloudflare-pages.md)).
 - **Check it yourself.** Open DevTools → Network, drop a PDF, and watch: nothing leaves.
 - **Tested on every change.** Automated browser tests fail the build if the app makes a request
   to another site, sends file contents anywhere, or breaks its own security policy
@@ -77,7 +79,8 @@ pnpm e2e                 # browser tests, including the privacy tests
 ```
 
 The production build is plain static files in `apps/web/dist`, so any static host can serve it.
-Setup details and project layout are in [CONTRIBUTING.md](CONTRIBUTING.md).
+The live site runs on Cloudflare Pages ([ADR 0010](docs/adr/0010-hosting-on-cloudflare-pages.md)).
+Setup details, project layout and deploying are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing
 

@@ -1,6 +1,6 @@
 # 0005: Static hosting on GitHub Pages, CSP as a promise
 
-- Status: Accepted
+- Status: Superseded in part by [0010](0010-hosting-on-cloudflare-pages.md) (hosting). The CSP decision stands.
 - Date: 2026-12-21
 
 ## Context

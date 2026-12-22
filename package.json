@@ -20,6 +20,8 @@
     "check:licenses": "node scripts/check-licenses.mjs",
     "e2e": "pnpm --filter @inkstay/e2e e2e",
     "preview": "pnpm --filter @inkstay/web build && pnpm --filter @inkstay/web preview",
+    "deploy:cloudflare": "pnpm --filter @inkstay/web build && cd apps/web && pnpm dlx wrangler@4.157.0 pages deploy --branch main",
+    "e2e:live": "BASE_URL=https://inkstay.pages.dev pnpm --filter @inkstay/e2e e2e",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:licenses"
   },
   "devDependencies": {

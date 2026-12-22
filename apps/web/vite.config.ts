@@ -20,6 +20,56 @@ export const CONTENT_SECURITY_POLICY = [
 ].join('; ');
 
 /**
+ * The same policy as an HTTP header, for hosts that can send headers (Cloudflare Pages reads
+ * `_headers` from the build). A header also covers the workers, which a <meta> tag can't, so it
+ * allows WebAssembly to be compiled ('wasm-unsafe-eval'): PDF.js's decoders, qpdf and the OCR
+ * engine are WebAssembly and run in workers. It never allows JavaScript eval. Framing is refused
+ * outright, which only a header can do.
+ */
+export const HEADER_CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "connect-src 'self'",
+  "img-src 'self' blob: data:",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+export const SECURITY_HEADERS: Record<string, string> = {
+  'Content-Security-Policy': HEADER_CONTENT_SECURITY_POLICY,
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  // Scan to PDF uses the camera on this site only; nothing else is ever needed.
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
+
+/** Writes `_headers` for Cloudflare Pages (and any host that reads that format). */
+function hostHeaders(): Plugin {
+  return {
+    name: 'inkstay:host-headers',
+    apply: 'build',
+    generateBundle() {
+      const lines = Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`);
+      const source = [
+        '/*',
+        ...lines,
+        '',
+        '# Hashed build files never change, so browsers may keep them for a year.',
+        '/assets/*',
+        '  Cache-Control: public, max-age=31536000, immutable',
+        '',
+      ].join('\n');
+      this.emitFile({ type: 'asset', fileName: '_headers', source });
+    },
+  };
+}
+
+/**
  * Added at build time only: Vite's dev server relies on inline scripts for hot reload,
  * which this policy (correctly) blocks. Run `pnpm build && pnpm preview` to test the real policy.
  */
@@ -120,9 +170,14 @@ function localAssets(sets: readonly AssetSet[]): Plugin {
 }
 
 export default defineConfig({
-  // GitHub Pages serves the app from /<repo>/; self-hosters can set their own path.
+  // Served from the site root; self-hosters can serve it under a path with BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
-  plugins: [react(), contentSecurityPolicy(), localAssets([pdfjsFiles(), tesseractFiles()])],
+  plugins: [
+    react(),
+    contentSecurityPolicy(),
+    hostHeaders(),
+    localAssets([pdfjsFiles(), tesseractFiles()]),
+  ],
   worker: { format: 'es' },
   build: {
     target: 'es2023',
@@ -130,5 +185,6 @@ export default defineConfig({
     // Fonts must be real files: inlined data: URLs would need a looser font-src in the CSP.
     assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
   },
-  preview: { port: 4173, strictPort: true },
+  // The preview sends the same headers as the live site, so the browser tests check them.
+  preview: { port: 4173, strictPort: true, headers: SECURITY_HEADERS },
 });

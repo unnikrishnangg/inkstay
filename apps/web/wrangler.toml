@@ -1,0 +1,5 @@
+# Cloudflare Pages project for the static build (docs/adr/0010).
+# Security headers come from dist/_headers, which the build writes from vite.config.ts.
+name = "inkstay"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

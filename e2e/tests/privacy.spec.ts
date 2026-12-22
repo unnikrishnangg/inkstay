@@ -102,3 +102,16 @@ function ownOrigin(baseURL: string | undefined): string {
   if (!baseURL) throw new Error('baseURL must be set in playwright.config.ts');
   return new URL(baseURL).origin;
 }
+
+test('the server sends the same policy as a header, covering workers too', async ({ request }) => {
+  for (const path of ['/', '/tesseract/worker.min.js']) {
+    const response = await request.get(path);
+    const policy = response.headers()['content-security-policy'] ?? '';
+    expect(policy, path).toContain("connect-src 'self'");
+    expect(policy, path).toContain("frame-ancestors 'none'");
+    // WebAssembly may be compiled, but JavaScript eval is never allowed.
+    expect(policy, path).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(policy, path).not.toContain("'unsafe-eval'");
+    expect(response.headers()['permissions-policy'], path).toContain('microphone=()');
+  }
+});

@@ -21,3 +21,6 @@ test-results/
 # Design tooling: local caches only
 **/.impeccable/hook.cache.json
 **/.impeccable/config.local.json
+
+# Wrangler local state
+.wrangler/
