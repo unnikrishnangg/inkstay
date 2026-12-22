@@ -66,18 +66,9 @@ interactive element, say in the PR how you tested it by keyboard.
 
 ## Deploying
 
-The live site, <https://inkstay.pages.dev>, is on Cloudflare Pages
-([ADR 0010](docs/adr/0010-hosting-on-cloudflare-pages.md)). Every push to `main` deploys after CI
-passes, when the repository has the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
-Maintainers can also deploy by hand from a machine signed in with `wrangler login`:
-
-```sh
-pnpm run deploy:cloudflare   # build, then upload apps/web/dist
-pnpm run e2e:live            # run the browser tests against the live site
-```
-
-Keep Cloudflare's Web Analytics, email obfuscation and Rocket Loader off for this project. They
-inject scripts, and the privacy tests will fail.
+`pnpm build` produces plain static files in `apps/web/dist`. Serve them from any static host.
+The build also writes `dist/_headers` with the security headers, including the Content Security
+Policy; if your host doesn't read that file, set the same headers in its own configuration.
 
 ## Reporting bugs
 

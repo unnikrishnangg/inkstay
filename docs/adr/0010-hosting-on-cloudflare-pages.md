@@ -27,17 +27,11 @@ The demo was served by GitHub Pages. Two problems turned up:
   - `Permissions-Policy`: the camera only for this site (Scan to PDF), everything else off.
 - `vite preview` sends the same headers, so every browser test runs under the real policy, and a
   privacy test checks the header on a page and on a worker script.
-- Deploys run from GitHub Actions only after CI passes for that commit, using the repository
-  secrets `CLOUDFLARE_API_TOKEN` (a token limited to Cloudflare Pages: Edit) and
-  `CLOUDFLARE_ACCOUNT_ID`. Without them the workflow skips with a notice. Maintainers can also
-  deploy from a machine signed in with `wrangler login`: `pnpm run deploy:cloudflare`.
-- `pnpm run e2e:live` runs the whole browser suite, privacy tests included, against the live site.
+- Deploys run from GitHub Actions, only after CI passes for that commit.
 
 ## Consequences
 
 - The privacy promise is now enforced on workers too, not only on the page.
-- Cloudflare's optional extras (Web Analytics, email obfuscation, Rocket Loader) must stay off for
-  this project: they inject scripts. The privacy tests fail against the live site if any are
-  switched on.
+- Host features that inject scripts into pages must stay off; the privacy tests would fail.
 - Self-hosters can still use any static host. `_headers` works as-is on Cloudflare Pages and
   Netlify; other hosts need the same headers configured by hand.

@@ -80,7 +80,7 @@ pnpm e2e                 # browser tests, including the privacy tests
 
 The production build is plain static files in `apps/web/dist`, so any static host can serve it.
 The live site runs on Cloudflare Pages ([ADR 0010](docs/adr/0010-hosting-on-cloudflare-pages.md)).
-Setup details, project layout and deploying are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Setup details and project layout are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing
 
