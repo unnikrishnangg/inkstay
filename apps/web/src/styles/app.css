@@ -356,6 +356,56 @@ a:hover {
   text-wrap: balance;
 }
 
+/* The home page opens on a full-width band of royal ink: the brand's one committed colour field. */
+.page > .intro {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: max(var(--space-5), calc((100% - var(--page)) / 2));
+  color: var(--on-band);
+  background: var(--band);
+}
+
+.intro .intro__lede,
+.intro .drop__prompt,
+.intro .reading {
+  color: var(--on-band-soft);
+}
+
+.intro .drop--inline .drop__line {
+  border-color: rgb(255 255 255 / 0.35);
+}
+
+.intro .drop--inline .drop__line[data-dragging] {
+  background: rgb(255 255 255 / 0.12);
+  border-color: var(--on-band);
+}
+
+.intro .drop--inline .drop__choose {
+  color: #2d46c8;
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.intro .drop--inline .drop__choose:hover {
+  background: #e1e7f8;
+}
+
+/* Royal focus rings vanish on the royal band; they turn white there. */
+.intro :focus-visible,
+.intro .drop__line:has(input:focus-visible) .drop__choose {
+  outline-color: var(--on-band);
+}
+
+/* A file's summary is a sheet of its own on the band, in ordinary ink. */
+.intro .summary {
+  color: var(--ink);
+}
+
+.intro .summary :focus-visible {
+  outline-color: var(--royal);
+}
+
 .file-first {
   max-width: 40rem;
   margin: var(--space-6) auto 0;
@@ -571,7 +621,7 @@ a:hover {
 /* ---------- Tool directory ---------- */
 
 .directory {
-  padding-block: var(--space-4) var(--space-8);
+  padding-block: var(--space-6) var(--space-8);
 }
 
 .directory:focus {
@@ -612,6 +662,17 @@ a:hover {
   color: var(--sheet);
   background: var(--ink);
   border-color: var(--ink);
+}
+
+/* A pressed job filter takes its job's colour. */
+.filter[data-group][aria-pressed='true'] {
+  color: #ffffff;
+  background: var(--hue);
+  border-color: var(--hue);
+}
+
+.filter[data-group][aria-pressed='true'] .filter__swatch {
+  background: currentColor;
 }
 
 .filter__swatch {
@@ -662,7 +723,11 @@ a:hover {
 
 .tile__icon {
   grid-row: span 2;
+  box-sizing: content-box;
+  padding: 0.45rem;
   color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 13%, var(--sheet));
+  border-radius: var(--radius-sheet);
 }
 
 .tile__name {
@@ -788,7 +853,11 @@ a:hover {
 }
 
 .tool__icon {
+  box-sizing: content-box;
+  padding: 0.6rem;
   color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 13%, var(--sheet));
+  border-radius: var(--radius-sheet);
 }
 
 .tool__title {
@@ -1321,8 +1390,16 @@ a:hover {
 /* ---------- Footer: check it yourself, every tool ---------- */
 
 .site-footer {
-  background: var(--sheet);
-  border-top: 1px solid var(--rule);
+  color: var(--on-footer);
+  background: var(--footer);
+}
+
+.site-footer a {
+  color: var(--footer-accent);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--footer-accent);
 }
 
 .check {
@@ -1337,7 +1414,7 @@ a:hover {
 }
 
 .check__mark {
-  color: var(--local);
+  color: var(--footer-local);
 }
 
 .check__title {
@@ -1369,14 +1446,14 @@ a:hover {
 
 .check__steps li::marker {
   font-weight: 700;
-  color: var(--royal);
+  color: var(--footer-accent);
 }
 
 .check__note {
   grid-column: 2;
   max-width: var(--measure);
   font-size: var(--step--1);
-  color: var(--ink-soft);
+  color: var(--on-footer-soft);
 }
 
 .sitemap {
@@ -1384,7 +1461,7 @@ a:hover {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--space-5);
   padding-block: var(--space-6);
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--footer-rule);
 }
 
 .sitemap__name {
@@ -1405,20 +1482,26 @@ a:hover {
 
 .sitemap a {
   font-size: var(--step--1);
-  color: var(--ink-soft);
+  color: var(--on-footer-soft);
   text-decoration: none;
 }
 
 .sitemap a:hover {
-  color: var(--royal);
+  color: var(--on-footer);
   text-decoration: underline;
 }
 
 .colophon {
   padding-block: var(--space-5) var(--space-6);
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--footer-rule);
   font-size: var(--step--1);
-  color: var(--ink-soft);
+  color: var(--on-footer-soft);
+}
+
+@media (prefers-color-scheme: dark) {
+  .filter[data-group][aria-pressed='true'] {
+    color: #0f1626;
+  }
 }
 
 /* ---------- Medium and small screens ---------- */

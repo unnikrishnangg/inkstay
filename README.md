@@ -6,8 +6,8 @@ Merge, split, compress, protect, fill and sign PDFs without sending them anywher
 a free, open-source PDF toolbox that runs entirely on your device. There's no server to send
 your tax form, lease or medical paperwork to, because there's no server at all.
 
-> **Status: early development.** The foundations are in place. Tools are being built in small
-> steps; see the [roadmap](#roadmap).
+> **Status:** all 23 tools work. Saved profiles, offline install and form templates are next; see
+> the [roadmap](#roadmap).
 
 ## The privacy promise
 
@@ -20,10 +20,9 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 - **Tested on every change.** Automated browser tests fail the build if the app makes a request
   to another site, sends file contents anywhere, or breaks its own security policy
   ([`e2e/tests/privacy.spec.ts`](e2e/tests/privacy.spec.ts)).
-- **Works offline.** Once installed as an app, it runs with no connection at all.
-- **Your saved data stays local.** Profiles and signatures are stored in your browser
-  (IndexedDB) and can be deleted with one click. They aren't encrypted at rest, so anyone with
-  access to your browser profile could read them.
+- **Your saved data stays local.** Signatures you choose to save are stored in your browser
+  (IndexedDB), and each one can be removed with its Forget button. They aren't encrypted at rest,
+  so anyone with access to your browser profile could read them.
 
 ## Tools
 
@@ -53,6 +52,32 @@ it from the file.
 | 1.0     | Saved profiles and auto-fill, offline install, full accessibility audit, performance pass         |
 | 1.x     | More OCR languages, Unicode fonts for stamps, freehand drawing, bookmarks kept by page tools      |
 | 2.x     | Field detection on flat and scanned forms, reusable form templates                                |
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org/) 22.12 or newer (24 recommended). pnpm comes through
+Corepack, which ships with Node.
+
+```sh
+git clone https://github.com/unnikrishnangg/inkstay.git
+cd inkstay
+corepack enable          # installs the pnpm version pinned in package.json
+pnpm install
+pnpm dev                 # opens the app at http://localhost:5173
+```
+
+Other useful commands:
+
+```sh
+pnpm preview             # production build, served at http://localhost:4173 with the CSP on
+pnpm test                # unit tests for the PDF engine
+pnpm verify              # formatting, lint, types, unit tests and the licence check (what CI runs)
+pnpm --filter @inkstay/e2e exec playwright install chromium   # once, before browser tests
+pnpm e2e                 # browser tests, including the privacy tests
+```
+
+The production build is plain static files in `apps/web/dist`, so any static host can serve it.
+Setup details and project layout are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing
 

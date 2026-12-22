@@ -45,6 +45,19 @@
   --hue-optimise: #9a5300;
   --hue-security: #c02d43;
 
+  /* The home page's headline band: royal ink deepened a quarter of the way toward ink. */
+  --band: color-mix(in srgb, #2d46c8 75%, #16223b);
+  --on-band: #ffffff;
+  --on-band-soft: #dde3ff;
+
+  /* The footer closes the page in deep ink, answering the band that opens it. */
+  --footer: #16223b;
+  --on-footer: #e6ebf5;
+  --on-footer-soft: #aab5cc;
+  --footer-rule: rgb(255 255 255 / 0.14);
+  --footer-accent: #a9b8ff;
+  --footer-local: #6fd3a7;
+
   /* Raised things (the tool menu, the sticky panel) cast a soft, offset shadow. */
   --shadow-raised: 0 1px 2px rgb(22 34 59 / 0.08), 0 8px 24px -12px rgb(22 34 59 / 0.28);
   --shadow-pop: 0 2px 6px -2px rgb(22 34 59 / 0.18), 0 18px 40px -16px rgb(22 34 59 / 0.4);
@@ -62,6 +75,9 @@
     --royal-wash: #1f2c52;
     --rule: #33405f;
     --local: #5cc79a;
+
+    --band: color-mix(in srgb, #2b3fae 75%, #0b1022);
+    --footer: #0a0f1c;
 
     --hue-organise: #9aabff;
     --hue-edit: #d6a2f2;
