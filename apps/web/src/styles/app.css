@@ -115,7 +115,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--sheet) 94%, transparent);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   border-bottom: 1px solid var(--rule);
   backdrop-filter: saturate(1.4) blur(8px);
 }
@@ -356,54 +356,15 @@ a:hover {
   text-wrap: balance;
 }
 
-/* The home page opens on a full-width band of royal ink: the brand's one committed colour field. */
-.page > .intro {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding-inline: max(var(--space-5), calc((100% - var(--page)) / 2));
-  color: var(--on-band);
-  background: var(--band);
-}
-
-.intro .intro__lede,
-.intro .drop__prompt,
-.intro .reading {
-  color: var(--on-band-soft);
-}
-
-.intro .drop--inline .drop__line {
-  border-color: rgb(255 255 255 / 0.35);
-}
-
-.intro .drop--inline .drop__line[data-dragging] {
-  background: rgb(255 255 255 / 0.12);
-  border-color: var(--on-band);
-}
-
+/* On the home page, choosing a PDF first is the main action, so its button is solid royal. */
 .intro .drop--inline .drop__choose {
-  color: #2d46c8;
-  background: #ffffff;
-  border-color: #ffffff;
+  color: var(--sheet);
+  background: var(--royal);
+  border-color: var(--royal);
 }
 
 .intro .drop--inline .drop__choose:hover {
-  background: #e1e7f8;
-}
-
-/* Royal focus rings vanish on the royal band; they turn white there. */
-.intro :focus-visible,
-.intro .drop__line:has(input:focus-visible) .drop__choose {
-  outline-color: var(--on-band);
-}
-
-/* A file's summary is a sheet of its own on the band, in ordinary ink. */
-.intro .summary {
-  color: var(--ink);
-}
-
-.intro .summary :focus-visible {
-  outline-color: var(--royal);
+  background: color-mix(in srgb, var(--royal) 84%, var(--ink));
 }
 
 .file-first {
@@ -726,7 +687,7 @@ a:hover {
   box-sizing: content-box;
   padding: 0.45rem;
   color: var(--hue);
-  background: color-mix(in srgb, var(--hue) 13%, var(--sheet));
+  background: color-mix(in srgb, var(--hue) 11%, var(--sheet));
   border-radius: var(--radius-sheet);
 }
 
@@ -856,7 +817,7 @@ a:hover {
   box-sizing: content-box;
   padding: 0.6rem;
   color: var(--hue);
-  background: color-mix(in srgb, var(--hue) 13%, var(--sheet));
+  background: color-mix(in srgb, var(--hue) 11%, var(--sheet));
   border-radius: var(--radius-sheet);
 }
 
@@ -1390,16 +1351,17 @@ a:hover {
 /* ---------- Footer: check it yourself, every tool ---------- */
 
 .site-footer {
-  color: var(--on-footer);
-  background: var(--footer);
+  color: var(--ink);
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
 }
 
 .site-footer a {
-  color: var(--footer-accent);
+  color: var(--royal);
 }
 
 .site-footer :focus-visible {
-  outline-color: var(--footer-accent);
+  outline-color: var(--royal);
 }
 
 .check {
@@ -1414,7 +1376,7 @@ a:hover {
 }
 
 .check__mark {
-  color: var(--footer-local);
+  color: var(--local);
 }
 
 .check__title {
@@ -1446,14 +1408,14 @@ a:hover {
 
 .check__steps li::marker {
   font-weight: 700;
-  color: var(--footer-accent);
+  color: var(--royal);
 }
 
 .check__note {
   grid-column: 2;
   max-width: var(--measure);
   font-size: var(--step--1);
-  color: var(--on-footer-soft);
+  color: var(--ink-soft);
 }
 
 .sitemap {
@@ -1461,7 +1423,7 @@ a:hover {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--space-5);
   padding-block: var(--space-6);
-  border-top: 1px solid var(--footer-rule);
+  border-top: 1px solid var(--rule);
 }
 
 .sitemap__name {
@@ -1482,20 +1444,20 @@ a:hover {
 
 .sitemap a {
   font-size: var(--step--1);
-  color: var(--on-footer-soft);
+  color: var(--ink-soft);
   text-decoration: none;
 }
 
 .sitemap a:hover {
-  color: var(--on-footer);
+  color: var(--ink);
   text-decoration: underline;
 }
 
 .colophon {
   padding-block: var(--space-5) var(--space-6);
-  border-top: 1px solid var(--footer-rule);
+  border-top: 1px solid var(--rule);
   font-size: var(--step--1);
-  color: var(--on-footer-soft);
+  color: var(--ink-soft);
 }
 
 @media (prefers-color-scheme: dark) {

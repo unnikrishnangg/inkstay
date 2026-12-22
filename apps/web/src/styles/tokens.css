@@ -4,13 +4,13 @@
  * for the one thing you act on, and green only for "this stays on your device".
  */
 :root {
-  --paper: #eef2f6;
-  --sheet: #fbfcfd;
+  --paper: #f1f3f6;
+  --sheet: #fdfdfe;
   --ink: #16223b;
   --ink-soft: #4a5672;
   --royal: #2d46c8;
   --royal-wash: #e1e7f8;
-  --rule: #c3ccda;
+  --rule: #ccd3de;
   --local: #1f7a55;
 
   --font-text: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif;
@@ -38,25 +38,15 @@
   --radius-sheet: 8px;
   --header-height: 4.25rem;
 
-  /* One hue per job group, used for the tools' icons so groups can be told apart at a glance. */
-  --hue-organise: #2d46c8;
-  --hue-edit: #8a35b5;
-  --hue-convert: #0b7568;
-  --hue-optimise: #9a5300;
-  --hue-security: #c02d43;
-
-  /* The home page's headline band: royal ink deepened a quarter of the way toward ink. */
-  --band: color-mix(in srgb, #2d46c8 75%, #16223b);
-  --on-band: #ffffff;
-  --on-band-soft: #dde3ff;
-
-  /* The footer closes the page in deep ink, answering the band that opens it. */
-  --footer: #16223b;
-  --on-footer: #e6ebf5;
-  --on-footer-soft: #aab5cc;
-  --footer-rule: rgb(255 255 255 / 0.14);
-  --footer-accent: #a9b8ff;
-  --footer-local: #6fd3a7;
+  /*
+   * One muted hue per job group, like coloured pencils: they mark a tool's icon, never an action.
+   * None of them is royal or green, so "click here" and "stays on this device" stay unambiguous.
+   */
+  --hue-organise: #4b6584;
+  --hue-edit: #85479b;
+  --hue-convert: #a84f1c;
+  --hue-optimise: #7a6410;
+  --hue-security: #b23b4a;
 
   /* Raised things (the tool menu, the sticky panel) cast a soft, offset shadow. */
   --shadow-raised: 0 1px 2px rgb(22 34 59 / 0.08), 0 8px 24px -12px rgb(22 34 59 / 0.28);
@@ -65,27 +55,28 @@
   color-scheme: light dark;
 }
 
+/*
+ * Dark mode is ink-dark rather than navy: a near-black, barely cool ground with off-white text,
+ * so the royal action colour and the group hues are the only colour on the page.
+ */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f1626;
-    --sheet: #151f36;
-    --ink: #e6ebf5;
-    --ink-soft: #a9b4cc;
-    --royal: #93a5ff;
-    --royal-wash: #1f2c52;
-    --rule: #33405f;
+    --paper: #121418;
+    --sheet: #1a1d23;
+    --ink: #e8eaee;
+    --ink-soft: #a3a9b4;
+    --royal: #8fa2ff;
+    --royal-wash: #1f2536;
+    --rule: #2f343d;
     --local: #5cc79a;
 
-    --band: color-mix(in srgb, #2b3fae 75%, #0b1022);
-    --footer: #0a0f1c;
+    --hue-organise: #9fb3cc;
+    --hue-edit: #d3a6e3;
+    --hue-convert: #ee9a68;
+    --hue-optimise: #d8c064;
+    --hue-security: #f19aa4;
 
-    --hue-organise: #9aabff;
-    --hue-edit: #d6a2f2;
-    --hue-convert: #5ccfbe;
-    --hue-optimise: #f0b467;
-    --hue-security: #ff919f;
-
-    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
-    --shadow-pop: 0 2px 6px -2px rgb(0 0 0 / 0.4), 0 18px 40px -16px rgb(0 0 0 / 0.7);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.65);
+    --shadow-pop: 0 2px 6px -2px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.75);
   }
 }

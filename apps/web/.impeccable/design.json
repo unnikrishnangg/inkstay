@@ -48,36 +48,6 @@
           "#c2ecd8",
           "#e6f6ee"
         ]
-      },
-      "band": {
-        "role": "primary",
-        "displayName": "Royal Band",
-        "canonical": "color-mix(in srgb, #2d46c8 75%, #16223b)",
-        "tonalRamp": [
-          "#121b48",
-          "#1a2766",
-          "#283c9f",
-          "#3a51c0",
-          "#6276d6",
-          "#8f9fe6",
-          "#c0caf3",
-          "#e5e9fb"
-        ]
-      },
-      "footer": {
-        "role": "neutral",
-        "displayName": "Footer Ink",
-        "canonical": "#16223b",
-        "tonalRamp": [
-          "#070b14",
-          "#0a0f1c",
-          "#16223b",
-          "#26355a",
-          "#3d4f7a",
-          "#6a7aa0",
-          "#aab5cc",
-          "#e6ebf5"
-        ]
       }
     },
     "typographyMeta": {
@@ -200,25 +170,30 @@
     "northStar": "The Paper Form",
     "overview": "Inkstay looks like the paperwork it handles: blue-black ink on cool paper, white sheets for the things you work on, and royal-blue fountain-pen ink for the one thing you act on. It is a tool people operate, so it earns trust through familiar patterns (a header menu, a filtered directory, a document beside its options) executed precisely, not through decoration.",
     "keyCharacteristics": [
-      "Cool paper ground with white sheets; the home page opens on one full-width royal band. No cream, no gradients, no glass panels.",
+      "One cool paper tone from header to footer, with white sheets on it. No colour bands, cream, gradients or glass panels.",
       "One accent (royal) for actions and current selection; green only for \"stays on this device\".",
-      "Job-group hues appear only on tool icons and their small swatches.",
+      "Muted pencil hues mark each job group, on icons and their chips only.",
       "Authored line icons on a 24px grid in one 1.75px stroke."
     ],
     "rules": [
       {
         "name": "The One Pen Rule",
-        "body": "Royal is for what you act on or have chosen, plus one committed field: the home page's headline band. It decorates nowhere else.",
+        "body": "Royal is for what you act on or have chosen. It never decorates, and no group hue is royal.",
         "section": "colors"
       },
       {
         "name": "The Green Means Local Rule",
-        "body": "Green appears only where the privacy promise or a successful local save is shown.",
+        "body": "Green appears only where the privacy promise or a successful local save is shown. No group hue is green.",
         "section": "colors"
       },
       {
         "name": "The Hue Stays in the Icon Rule",
-        "body": "Group hues colour icons, the soft chip behind each icon (13% hue on Sheet), swatches, and a pressed job filter. They never colour text blocks or page backgrounds.",
+        "body": "Group hues colour icons, the soft chip behind each icon (11% hue on Sheet), swatches and a pressed job filter. They never colour text blocks or page backgrounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Sheet Rule",
+        "body": "Header, page and footer share the Paper tone, separated by hairline rules, never by bands of colour.",
         "section": "colors"
       },
       {

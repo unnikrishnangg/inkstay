@@ -2,26 +2,19 @@
 name: Inkstay
 description: PDF tools that never upload your file.
 colors:
-  paper: '#eef2f6'
-  sheet: '#fbfcfd'
+  paper: '#f1f3f6'
+  sheet: '#fdfdfe'
   ink: '#16223b'
   ink-soft: '#4a5672'
   royal: '#2d46c8'
   royal-wash: '#e1e7f8'
-  rule: '#c3ccda'
+  rule: '#ccd3de'
   local: '#1f7a55'
-  hue-organise: '#2d46c8'
-  hue-edit: '#8a35b5'
-  hue-convert: '#0b7568'
-  hue-optimise: '#9a5300'
-  hue-security: '#c02d43'
-  band: '#283c9f'
-  on-band: '#ffffff'
-  on-band-soft: '#dde3ff'
-  footer: '#16223b'
-  on-footer: '#e6ebf5'
-  on-footer-soft: '#aab5cc'
-  footer-accent: '#a9b8ff'
+  hue-organise: '#4b6584'
+  hue-edit: '#85479b'
+  hue-convert: '#a84f1c'
+  hue-optimise: '#7a6410'
+  hue-security: '#b23b4a'
 typography:
   display:
     fontFamily: 'Public Sans Variable, Public Sans, system-ui, sans-serif'
@@ -118,47 +111,44 @@ things that float.
 
 **Key Characteristics:**
 
-- Cool paper ground with white sheets; the home page opens on one full-width royal band. No cream, no gradients, no glass panels.
+- One cool paper tone from header to footer, with white sheets on it. No colour bands, cream, gradients or glass panels.
 - One accent (royal) for actions and current selection; green only for "stays on this device".
-- Job-group hues appear only on tool icons and their small swatches.
+- Muted pencil hues mark each job group, on icons and their chips only.
 - Authored line icons on a 24px grid in one 1.75px stroke.
 
 ## Colors
 
-A restrained palette: tinted neutrals, one action colour, one meaning colour, and five quiet group hues.
+A restrained palette on one paper tone: ink for text, royal only for actions, green only for
+"stays on this device", and five muted pencil hues that mark which job a tool belongs to.
 
 ### Primary
 
-- **Royal Ink** (#2d46c8): primary buttons, the choose-file button, pressed choices, current nav item, focus rings.
-- **Royal Band** (#283c9f, royal deepened 25% toward Ink; dark mode #2b3fae deepened toward #0b1022): the full-width field behind the home headline, with white text and #dde3ff for softer lines. On the band, the choose button inverts (white sheet, royal text) and focus rings turn white.
+- **Royal Ink** (#2d46c8): primary buttons, the choose-file buttons, pressed choices, the current nav item, focus rings and links. Nothing decorative.
 
 ### Neutral
 
-- **Paper** (#eef2f6): the page ground.
-- **Sheet** (#fbfcfd): surfaces you work on: tiles, the side panel, the header, the footer, file bars.
+- **Paper** (#f1f3f6): the page, the header and the footer: one sheet from top to bottom.
+- **Sheet** (#fdfdfe): surfaces you work on: tiles, the side panel, file bars and the tool menu.
 - **Ink** (#16223b) and **Soft Ink** (#4a5672): text, and secondary text.
-- **Rule** (#c3ccda): every border and divider.
+- **Rule** (#ccd3de): every border and divider.
 - **Royal Wash** (#e1e7f8): hover backgrounds and the selected choice.
 
 ### Meaning
 
-- **Local Green** (#1f7a55): the "files stay on this device" badge, success results, the privacy shield. Badge text mixes it 80% with Ink for contrast.
+- **Local Green** (#1f7a55): the "files stay on this device" badge, success results and the privacy shield. Badge text mixes it 80% with Ink for contrast.
 
-### Footer
+### Group hues (coloured pencil)
 
-- **Footer Ink** (#16223b; #0a0f1c in dark mode): the footer's field. It closes the page in deep ink, answering the royal band that opens it. Text is #e6ebf5, secondary text #aab5cc, links and step numbers #a9b8ff, the shield #6fd3a7, and dividers are white at 14%.
-
-### Group hues
-
-- **Organise** (#2d46c8), **Sign & edit** (#8a35b5), **Convert** (#0b7568), **Optimise** (#9a5300), **Security** (#c02d43, also errors).
+- **Organise** slate (#4b6584), **Sign & edit** plum (#85479b), **Convert** rust (#a84f1c), **Optimise** ochre (#7a6410), **Security** brick (#b23b4a, also errors).
 
 ### Named Rules
 
-**The One Pen Rule.** Royal is for what you act on or have chosen, plus one committed field: the home page's headline band. It decorates nowhere else.
-**The Green Means Local Rule.** Green appears only where the privacy promise or a successful local save is shown.
-**The Hue Stays in the Icon Rule.** Group hues colour icons, the soft chip behind each icon (13% hue on Sheet), swatches, and a pressed job filter. They never colour text blocks or page backgrounds.
+**The One Pen Rule.** Royal is for what you act on or have chosen. It never decorates, and no group hue is royal.
+**The Green Means Local Rule.** Green appears only where the privacy promise or a successful local save is shown. No group hue is green.
+**The Hue Stays in the Icon Rule.** Group hues colour icons, the soft chip behind each icon (11% hue on Sheet), swatches and a pressed job filter. They never colour text blocks or page backgrounds.
+**The One Sheet Rule.** Header, page and footer share the Paper tone, separated by hairline rules, never by bands of colour.
 
-Dark mode inverts the ground (#0f1626 paper, #151f36 sheet) and lightens every hue; see `src/styles/tokens.css`.
+Dark mode is ink-dark, not navy: #121418 paper, #1a1d23 sheet, #e8eaee text, #8fa2ff royal, and lighter pencil hues. See `src/styles/tokens.css`.
 
 ## Typography
 
