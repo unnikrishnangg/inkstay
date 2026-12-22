@@ -1791,6 +1791,10 @@ a:hover {
   font-size: var(--step--1);
 }
 
+.editor__side .choice__option {
+  font-size: 0.9375rem;
+}
+
 .editor-toolbar .quiet-button,
 .sign-dialog .toolbar .quiet-button {
   min-height: 2.75rem;

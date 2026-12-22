@@ -33,7 +33,7 @@ export function ToolDirectory() {
         ))}
       </div>
       <p className="directory__summary" aria-live="polite">
-        {group ? group.summary : `${TOOLS.length} tools, all working offline in this tab.`}
+        {group ? group.summary : `${TOOLS.length} tools, all running in this tab.`}
       </p>
       <ul className="tiles" role="list">
         {shown.map((tool) => (

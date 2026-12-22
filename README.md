@@ -1,5 +1,9 @@
 # Inkstay
 
+[![CI](https://github.com/unnikrishnangg/inkstay/actions/workflows/ci.yml/badge.svg)](https://github.com/unnikrishnangg/inkstay/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-2d46c8)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live%20demo-inkstay.pages.dev-1f7a55)](https://inkstay.pages.dev)
+
 **Every PDF tool you need, running in your browser. Your file never gets uploaded.**
 
 Merge, split, compress, protect, fill and sign PDFs without sending them anywhere. Inkstay is
@@ -7,6 +11,8 @@ a free, open-source PDF toolbox that runs entirely on your device. There's no se
 your tax form, lease or medical paperwork to, because there's no server at all.
 
 **Live demo: [inkstay.pages.dev](https://inkstay.pages.dev)**, running entirely in your browser.
+
+![Filling in and signing a tenancy agreement in Inkstay, then saving it. Nothing is uploaded.](docs/images/walkthrough.gif)
 
 > **Status:** all 23 tools work. Saved profiles, offline install and form templates are next; see
 > the [roadmap](#roadmap).
@@ -27,6 +33,8 @@ your tax form, lease or medical paperwork to, because there's no server at all.
   so anyone with access to your browser profile could read them.
 
 ## Tools
+
+![The Inkstay home page: every tool grouped by job, with a filter for each group.](docs/images/home.png)
 
 | Group       | Tools                                                                                                                             | Status     |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
