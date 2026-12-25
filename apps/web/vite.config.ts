@@ -115,16 +115,28 @@ function pdfjsFiles(): AssetSet {
 
 /**
  * OCR (docs/adr/0009): tesseract.js's worker, its WebAssembly engine (LSTM builds only, in
- * plain, SIMD and relaxed-SIMD variants; the browser loads one) and the English model.
+ * plain, SIMD and relaxed-SIMD variants; the browser loads one) and a model for each language
+ * Inkstay offers (src/ocr/languages.ts). Each @tesseract.js-data package this app depends on
+ * is one language; a model downloads only when someone reads text in that language.
  */
 function tesseractFiles(): AssetSet {
   const tesseract = packageRoot('tesseract.js');
   const core = packageRoot('tesseract.js-core', createRequire(join(tesseract, 'package.json')));
-  const english = packageRoot('@tesseract.js-data/eng');
   const files = new Map<string, string>([
     ['worker.min.js', join(tesseract, 'dist', 'worker.min.js')],
-    ['eng.traineddata.gz', join(english, '4.0.0_best_int', 'eng.traineddata.gz')],
   ]);
+  const manifest = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')) as {
+    dependencies: Record<string, string>;
+  };
+  for (const name of Object.keys(manifest.dependencies)) {
+    const match = /^@tesseract\.js-data\/(\w+)$/.exec(name);
+    if (!match?.[1]) continue;
+    const code = match[1];
+    files.set(
+      `${code}.traineddata.gz`,
+      join(packageRoot(name), '4.0.0_best_int', `${code}.traineddata.gz`),
+    );
+  }
   for (const variant of ['lstm', 'simd-lstm', 'relaxedsimd-lstm']) {
     files.set(`tesseract-core-${variant}.wasm.js`, join(core, `tesseract-core-${variant}.wasm.js`));
   }

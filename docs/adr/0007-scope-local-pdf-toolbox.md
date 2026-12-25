@@ -52,3 +52,9 @@ unlock, redact, compare). All of them shipped; the grouping lives in `apps/web/s
   loaded on first use and cached for offline use. They carry app data to the device, never user data off it.
 - Compression won't match server tools that use Ghostscript (AGPL). The tool says what it saved.
 - Release order: page tools → Fill & Sign → security and page furniture → v1.0 polish → advanced tools.
+
+## Update: 0.2 tools
+
+PDF → Word shipped as a text-and-pictures export (ADR 0011), not a layout-faithful one, with an
+"exact copy as pictures" option for when looks matter more than editing. Word, Excel and
+PowerPoint → PDF are still out of scope for the reason above.

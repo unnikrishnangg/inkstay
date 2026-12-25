@@ -127,3 +127,76 @@ export async function cropPages(
   }
   return doc.save();
 }
+
+export interface SizeSplit {
+  readonly files: Uint8Array[];
+  /** The 0-based pages in each file. */
+  readonly groups: number[][];
+  /** Pages that are bigger than the limit on their own, so their file is too. */
+  readonly oversized: number[];
+}
+
+/**
+ * Split into as few files as possible, each no bigger than `maxBytes`, keeping pages in order.
+ *
+ * Each page's size alone gives a safe first guess (pages often share fonts, so together they
+ * take less); then each file grows while it still fits, checked by actually saving it.
+ */
+export async function splitBySize(bytes: Uint8Array, maxBytes: number): Promise<SizeSplit> {
+  if (!Number.isFinite(maxBytes) || maxBytes < 1024) {
+    throw new ToolError('invalid-range', 'Choose a size of at least 1 KB.');
+  }
+  const source = await loadForEditing(bytes);
+  const count = source.getPageCount();
+  const save = async (from: number, to: number) =>
+    (await copyPagesToNewDocument(source, range(from, to))).save();
+
+  const alone: number[] = [];
+  for (let i = 0; i < count; i++) alone.push((await save(i, i)).length);
+
+  const files: Uint8Array[] = [];
+  const groups: number[][] = [];
+  const oversized: number[] = [];
+  let start = 0;
+  while (start < count) {
+    // The guess: pages whose sizes alone add up to no more than the limit.
+    let end = start;
+    let estimate = alone[start] ?? 0;
+    while (end + 1 < count && estimate + (alone[end + 1] ?? 0) <= maxBytes) {
+      end++;
+      estimate += alone[end] ?? 0;
+    }
+    let best = await save(start, end);
+    while (best.length > maxBytes && end > start) {
+      end--;
+      best = await save(start, end);
+    }
+    if (best.length <= maxBytes) {
+      // Grow in bigger and bigger steps while it fits, then narrow down.
+      let step = 1;
+      while (end + 1 < count) {
+        const tryEnd = Math.min(count - 1, end + step);
+        const attempt = await save(start, tryEnd);
+        if (attempt.length <= maxBytes) {
+          end = tryEnd;
+          best = attempt;
+          step *= 2;
+        } else if (step > 1) {
+          step = 1;
+        } else {
+          break;
+        }
+      }
+    } else {
+      oversized.push(start);
+    }
+    files.push(best);
+    groups.push(range(start, end));
+    start = end + 1;
+  }
+  return { files, groups, oversized };
+}
+
+function range(from: number, to: number): number[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}

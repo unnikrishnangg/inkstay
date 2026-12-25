@@ -7,6 +7,17 @@ import {
   addPageNumbers,
   addTextLayer,
   addWatermark,
+  extractImages,
+  greyscalePdf,
+  makeBooklet,
+  pagesPerSheet,
+  picturesToPdf,
+  resizePages,
+  SIZE_LADDER,
+  splitBySize,
+  type PagePicture,
+  type PaperSize,
+  type SheetLayout,
   applyEdits,
   readFormFields,
   redactPages,
@@ -134,7 +145,7 @@ async function asEmbeddable(buffer: ArrayBuffer, index: number): Promise<ImageIn
 const MAX_DECODE_PIXELS = 40_000_000;
 
 /** Re-encodes images with the browser's own decoder and canvas: no image library needed. */
-const browserCodec: ImageCodec = async (image, { maxSide, quality }) => {
+const browserCodec: ImageCodec = async (image, { maxSide, quality, grey }) => {
   if (image.width * image.height > MAX_DECODE_PIXELS) return null;
   let source: ImageBitmap;
   if (image.kind === 'jpeg') {
@@ -163,6 +174,17 @@ const browserCodec: ImageCodec = async (image, { maxSide, quality }) => {
   context.fillRect(0, 0, width, height);
   context.drawImage(source, 0, 0, width, height);
   source.close();
+  if (grey) {
+    const frame = context.getImageData(0, 0, width, height);
+    const d = frame.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = 0.299 * (d[i] ?? 0) + 0.587 * (d[i + 1] ?? 0) + 0.114 * (d[i + 2] ?? 0);
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+    }
+    context.putImageData(frame, 0, 0);
+  }
   const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
   return { jpeg: new Uint8Array(await blob.arrayBuffer()), width, height };
 };
@@ -189,6 +211,61 @@ export type TextLayerToolResult =
       readonly skipped: number;
     }
   | Failure;
+
+export type SizedCompressResult =
+  { readonly ok: true; readonly bytes: Uint8Array; readonly reached: boolean } | Failure;
+
+export type SizeSplitResult =
+  | {
+      readonly ok: true;
+      readonly files: Uint8Array[];
+      readonly groups: number[][];
+      readonly oversized: number[];
+    }
+  | Failure;
+
+export type GreyscaleToolResult =
+  { readonly ok: true; readonly bytes: Uint8Array; readonly imagesKept: number } | Failure;
+
+export interface SavedImage {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+  /** The first page it appears on, 0-based. */
+  readonly page: number;
+  readonly format: 'jpeg' | 'png';
+  /** In pixels. */
+  readonly width: number;
+  readonly height: number;
+}
+
+export type ImagesResult =
+  | {
+      readonly ok: true;
+      readonly images: SavedImage[];
+      readonly unreadable: number;
+      readonly small: number;
+    }
+  | Failure;
+
+/** Pixels → PNG with the browser's own encoder. */
+async function encodePng(
+  rgb: Uint8Array,
+  width: number,
+  height: number,
+  alpha?: Uint8Array,
+): Promise<Uint8Array> {
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  for (let p = 0; p < width * height; p++) {
+    rgba[p * 4] = rgb[p * 3] ?? 0;
+    rgba[p * 4 + 1] = rgb[p * 3 + 1] ?? 0;
+    rgba[p * 4 + 2] = rgb[p * 3 + 2] ?? 0;
+    rgba[p * 4 + 3] = alpha ? (alpha[p] ?? 255) : 255;
+  }
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext('2d')?.putImageData(new ImageData(rgba, width, height), 0, 0);
+  const blob = await canvas.convertToBlob({ type: 'image/png' });
+  return new Uint8Array(await blob.arrayBuffer());
+}
 
 export type FieldsResult = { readonly ok: true; readonly fields: FieldInfo[] } | Failure;
 
@@ -274,6 +351,92 @@ const api = {
     try {
       const result = await addTextLayer(bytes(buffer), pages);
       return transfer({ ok: true, ...result }, [result.bytes.buffer]);
+    } catch (error) {
+      return failure(error);
+    }
+  },
+
+  /** Tries harder and harder settings until the file fits, or none is left. */
+  async compressToSize(buffer: ArrayBuffer, target: number): Promise<SizedCompressResult> {
+    try {
+      const original = bytes(buffer);
+      let smallest: Uint8Array = original;
+      for (const settings of SIZE_LADDER) {
+        const result = await compressPdf(original, settings, browserCodec);
+        if (result.bytes.length < smallest.length) smallest = result.bytes;
+        if (smallest.length <= target) break;
+      }
+      const out = smallest === original ? original.slice() : smallest;
+      return transfer({ ok: true, bytes: out, reached: out.length <= target }, [out.buffer]);
+    } catch (error) {
+      return failure(error);
+    }
+  },
+
+  async splitBySize(buffer: ArrayBuffer, maxBytes: number): Promise<SizeSplitResult> {
+    try {
+      const result = await splitBySize(bytes(buffer), maxBytes);
+      return transfer(
+        { ok: true, ...result },
+        result.files.map((f) => f.buffer),
+      );
+    } catch (error) {
+      return failure(error);
+    }
+  },
+
+  async greyscale(buffer: ArrayBuffer): Promise<GreyscaleToolResult> {
+    try {
+      const result = await greyscalePdf(bytes(buffer), browserCodec);
+      return transfer({ ok: true, ...result }, [result.bytes.buffer]);
+    } catch (error) {
+      return failure(error);
+    }
+  },
+
+  resize: (buffer: ArrayBuffer, paper: PaperSize) =>
+    runTool(() => resizePages(bytes(buffer), paper)),
+  pagesPerSheet: (buffer: ArrayBuffer, layout: SheetLayout) =>
+    runTool(() => pagesPerSheet(bytes(buffer), layout)),
+  booklet: (buffer: ArrayBuffer, paper: PaperSize | 'source') =>
+    runTool(() => makeBooklet(bytes(buffer), paper)),
+  picturesToPdf: (pictures: PagePicture[]) => runTool(() => picturesToPdf(pictures)),
+
+  /** The pictures in a PDF, ready to save: JPEGs as stored, others as PNG. */
+  async extractImages(buffer: ArrayBuffer, base: string, minSide: number): Promise<ImagesResult> {
+    try {
+      const found = await extractImages(bytes(buffer), minSide);
+      const images: SavedImage[] = [];
+      const perPage = new Map<number, number>();
+      for (const image of found.images) {
+        const n = (perPage.get(image.page) ?? 0) + 1;
+        perPage.set(image.page, n);
+        const stem = `${base}-page-${image.page + 1}-image-${n}`;
+        if (image.kind === 'jpeg') {
+          images.push({
+            name: `${stem}.jpg`,
+            bytes: image.bytes.slice(),
+            page: image.page,
+            format: 'jpeg',
+            width: image.width,
+            height: image.height,
+          });
+        } else {
+          const png = await encodePng(image.bytes, image.width, image.height, image.alpha);
+          images.push({
+            name: `${stem}.png`,
+            bytes: png,
+            page: image.page,
+            format: 'png',
+            width: image.width,
+            height: image.height,
+          });
+        }
+      }
+      return transfer(
+        { ok: true, images, unreadable: found.unreadable, small: found.small },
+        images.map((i) => i.bytes.buffer),
+      );
     } catch (error) {
       return failure(error);
     }

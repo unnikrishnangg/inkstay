@@ -15,7 +15,7 @@ Secondary audience: developers and recruiters reading the open-source project on
 
 ## Product Purpose
 
-Inkstay is a free, open-source PDF toolbox (23 tools) that runs entirely in the browser tab.
+Inkstay is a free, open-source PDF toolbox (33 tools) that runs entirely in the browser tab.
 Success is a visitor finding the right tool in seconds, finishing the job without help, and
 trusting that the file never left their device.
 
@@ -35,13 +35,13 @@ continue with another tool on the same file. Works offline once loaded.
 
 - Tools: Fill & sign, Edit & annotate, Flatten, Merge, Split, Extract pages, Delete pages,
   Reorder pages, Rotate pages, Crop pages, Images to PDF, PDF to images, Scan to PDF, Watermark,
-  Page numbers, Document properties, Compress, Repair, Make searchable (English OCR), Protect,
+  Page numbers, Document properties, Compress, Repair, Make searchable (OCR in 15 languages), Protect,
   Unlock, Redact, Compare.
 - Strict CSP (`default-src 'self'`): no third-party fonts, CDNs, analytics or remote images.
 - Fonts are self-hosted: Public Sans (text) and Mrs Saint Delafield (signature wordmark).
 - React 19 + Vite, plain CSS with design tokens in `src/styles/tokens.css`. Hash routing.
 - No accounts, no storage of files; saved signatures live in IndexedDB on the device.
-- Known limits: OCR is English only; watermarks and page numbers use Latin text only.
+- Known limits: watermarks and page numbers use Latin text only.
 
 ## Brand Commitments
 

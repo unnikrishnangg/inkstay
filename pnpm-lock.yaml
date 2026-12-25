@@ -47,7 +47,49 @@ importers:
       '@neslinesli93/qpdf-wasm':
         specifier: 0.3.1
         version: 0.3.1
+      '@tesseract.js-data/ben':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/deu':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@tesseract.js-data/eng':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/fra':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/guj':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/hin':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/ita':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/kan':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/mal':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/mar':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/pan':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/por':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/spa':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/tam':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/tel':
         specifier: ^1.0.0
         version: 1.0.0
       comlink:
@@ -111,6 +153,9 @@ importers:
       '@neslinesli93/qpdf-wasm':
         specifier: 0.3.1
         version: 0.3.1
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -488,8 +533,50 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
+  '@tesseract.js-data/ben@1.0.0':
+    resolution: {integrity: sha512-KFbl8YlVGZnhlJmlM45j1Cndek8QCGMwXu8JNtE8c4oDgKCy8c1PviIWC5ih5hBGjMPHi6yBaR+Gr0FRda/pIg==}
+
+  '@tesseract.js-data/deu@1.0.0':
+    resolution: {integrity: sha512-3ter1p2gFAiCd5CMC+PodZ9YY2UDomkKj+ytlKeeZqOUmhLx1SDnYPf5zog0g5MBbxYveW+8omI3PUflqHfZ4Q==}
+
   '@tesseract.js-data/eng@1.0.0':
     resolution: {integrity: sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==}
+
+  '@tesseract.js-data/fra@1.0.0':
+    resolution: {integrity: sha512-pp58gMaoyidoBBLd5y5rnf0WW0Y1994QrGqZrYatITqIU/AReUJMykD+YY3JDgvnmgz7uAx1UmhjjuyEmV8JEA==}
+
+  '@tesseract.js-data/guj@1.0.0':
+    resolution: {integrity: sha512-/Ldf24kEMKeZ1h/W+F8HinqujdWMfNS8yORPm4E/zCMwkyEsod1D9ywCeaNLm/m8voDob1tdgjGuRnCiJPq3Nw==}
+
+  '@tesseract.js-data/hin@1.0.0':
+    resolution: {integrity: sha512-MB6WY6g4SAtrs+Xuyz5JDDsLFCykCwIESV7M9KkyxF71bxBqhLa8e7GJi5yGa/Wl6V4nuC7LWX/EMdSyTINTvg==}
+
+  '@tesseract.js-data/ita@1.0.0':
+    resolution: {integrity: sha512-Sx19NVYve5VAxEBDL6CWTX+evlvzV+iAS5ejJywcHVsmir/C9Tzw2fExoh97QFc06t48tYZA8VrMobsBzMAEhA==}
+
+  '@tesseract.js-data/kan@1.0.0':
+    resolution: {integrity: sha512-Bwr6ViJ2lhRPdJGgGQ/QeRwlyNnzo1jEAl88vm5A2lOwV3QGfJ5t2pqUBOWbnn/BnpFqkfIhxCrJ24kqoTIDQA==}
+
+  '@tesseract.js-data/mal@1.0.0':
+    resolution: {integrity: sha512-2Eexiato+FPzJDNYVctwzXv51nl0EmJtNqe979RuXxsepz75sksng1xjNER0qgIFxvV/xaV5c7KMMpStj4K+AQ==}
+
+  '@tesseract.js-data/mar@1.0.0':
+    resolution: {integrity: sha512-3B83EhpgASO72vWSCqVUWDscEeN5e1vGEEeVrm2HNvu7k7yG/zNK6LRy8T9XlBd5aT7S69vOoHPz7dBcEzXmyQ==}
+
+  '@tesseract.js-data/pan@1.0.0':
+    resolution: {integrity: sha512-Ta6T8XrXldXxxDq+xQpUKMKsaY9Z14WSbrD1JMoHjQu3ys7+2xJYXtDUWwxe3y3RoifJ+dWXp30q+k6C97pCkw==}
+
+  '@tesseract.js-data/por@1.0.0':
+    resolution: {integrity: sha512-sQ7GqYUgKaMmV0vNujYoXLlXUp2e5RGGkJxQ3L59kUOaupIugLJeb1dqhrfgyb71XQw7ltdSuXdQIoaoS/rpsQ==}
+
+  '@tesseract.js-data/spa@1.0.0':
+    resolution: {integrity: sha512-9Ln+QKq/TNu4Hy4aOp5b4nXo9U0C6IqJMzNDpAJZe/fNtz6jXG9G/hQgR/Irxj+RGf0M7Xy1MNx1yl4wQUIfeg==}
+
+  '@tesseract.js-data/tam@1.0.0':
+    resolution: {integrity: sha512-WzseHnA88dfhrGZJ8DWHc2+o3l3L+yA/LTAGHPrpgIUD1I24kfd9dhQ+s8CvxLxa1awr7fdncUsQIqo0p+HRnQ==}
+
+  '@tesseract.js-data/tel@1.0.0':
+    resolution: {integrity: sha512-mAVHC7M5ZSK+NxC3dvdB6hFf6tAZBU/EU+QOcse1lDm4ca19Sro7flYpXpSNIXujow/jwPUWY4xpbH2Fm3rIUg==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -1633,7 +1720,35 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
+  '@tesseract.js-data/ben@1.0.0': {}
+
+  '@tesseract.js-data/deu@1.0.0': {}
+
   '@tesseract.js-data/eng@1.0.0': {}
+
+  '@tesseract.js-data/fra@1.0.0': {}
+
+  '@tesseract.js-data/guj@1.0.0': {}
+
+  '@tesseract.js-data/hin@1.0.0': {}
+
+  '@tesseract.js-data/ita@1.0.0': {}
+
+  '@tesseract.js-data/kan@1.0.0': {}
+
+  '@tesseract.js-data/mal@1.0.0': {}
+
+  '@tesseract.js-data/mar@1.0.0': {}
+
+  '@tesseract.js-data/pan@1.0.0': {}
+
+  '@tesseract.js-data/por@1.0.0': {}
+
+  '@tesseract.js-data/spa@1.0.0': {}
+
+  '@tesseract.js-data/tam@1.0.0': {}
+
+  '@tesseract.js-data/tel@1.0.0': {}
 
   '@types/chai@5.2.3':
     dependencies:

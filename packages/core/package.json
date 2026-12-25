@@ -9,7 +9,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./ranges": "./src/ranges.ts",
-    "./text": "./src/text.ts"
+    "./text": "./src/text.ts",
+    "./raster": "./src/raster.ts",
+    "./textlines": "./src/textlines.ts",
+    "./docx": "./src/docx.ts",
+    "./sizes": "./src/sizes.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -18,7 +22,8 @@
   },
   "dependencies": {
     "@cantoo/pdf-lib": "2.11.1",
-    "@neslinesli93/qpdf-wasm": "0.3.1"
+    "@neslinesli93/qpdf-wasm": "0.3.1",
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

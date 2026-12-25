@@ -10,7 +10,7 @@ test('home page explains the promise and lists the tools', async ({ page }) => {
     'PDF tools that never upload your file.',
   );
   const tiles = page.locator('.tiles');
-  await expect(tiles.getByRole('link')).toHaveCount(23);
+  await expect(tiles.getByRole('link')).toHaveCount(33);
   await expect(tiles.getByRole('link', { name: /^Merge/ })).toBeVisible();
 
   // Filtering by job narrows the list, and says what the group is for.
@@ -19,10 +19,10 @@ test('home page explains the promise and lists the tools', async ({ page }) => {
     'aria-pressed',
     'true',
   );
-  await expect(tiles.getByRole('link')).toHaveCount(7);
+  await expect(tiles.getByRole('link')).toHaveCount(11);
   await expect(tiles.getByRole('link', { name: /^Compress/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'All tools' }).click();
-  await expect(tiles.getByRole('link')).toHaveCount(23);
+  await expect(tiles.getByRole('link')).toHaveCount(33);
 });
 
 test('the header menu lists every tool and opens one', async ({ page }) => {
@@ -30,7 +30,7 @@ test('the header menu lists every tool and opens one', async ({ page }) => {
   await page.getByRole('button', { name: 'Tools', exact: true }).click();
   const menu = page.locator('#tool-menu');
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('link')).toHaveCount(23);
+  await expect(menu.getByRole('link')).toHaveCount(33);
   await menu.getByRole('link', { name: 'Redact' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Redact' })).toBeVisible();
   await expect(menu).toBeHidden();

@@ -78,3 +78,36 @@ export {
   type RecognisedWord,
   type TextLayerResult,
 } from './textlayer';
+export { SIZE_LADDER, type CompressionSettings } from './compress';
+export { greyscalePdf, type GreyscaleResult } from './greyscale';
+export {
+  cleanScan,
+  estimateSkew,
+  inkCoverage,
+  looksBlank,
+  type BlankSensitivity,
+  type CleanLook,
+  type Pixels,
+} from './raster';
+export {
+  bookletOrder,
+  makeBooklet,
+  pagesPerSheet,
+  PAPER_SIZES,
+  resizePages,
+  type PaperSize,
+  type SheetLayout,
+} from './layout';
+export { splitBySize, type SizeSplit } from './pages';
+export { extractImages, type ExtractedImage, type ImageExtraction } from './extractimages';
+export {
+  linesFromPieces,
+  paragraphsFromLines,
+  textOfLines,
+  type TextLine,
+  type TextParagraph,
+  type TextPiece,
+} from './textlines';
+export { buildDocx, type DocxBlock, type DocxOptions } from './docx';
+export { picturesToPdf, type PagePicture } from './images';
+export { parseSize, formatSize } from './sizes';

@@ -65,3 +65,59 @@ export async function renderPage(
   await page.render({ canvas, viewport }).promise;
   return { width: viewport.width / ratio, height: viewport.height / ratio };
 }
+
+/** Larger canvases fail silently on some phones. */
+export const MAX_CANVAS_PIXELS = 16_000_000;
+
+/**
+ * Draw page `index` (0-based) onto a new canvas at about `dpi` dots per inch, capped to a size
+ * phones can hold. Returns the canvas and the page's shown size in points.
+ */
+export async function drawPageAt(
+  doc: PDFDocumentProxy,
+  index: number,
+  dpi: number,
+): Promise<{ canvas: HTMLCanvasElement; width: number; height: number }> {
+  const page = await doc.getPage(index + 1);
+  try {
+    const { width, height } = page.getViewport({ scale: 1, rotation: page.rotate });
+    const scale = Math.min(dpi / 72, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)));
+    const canvas = document.createElement('canvas');
+    await renderPage(page, canvas, { scale });
+    return { canvas, width, height };
+  } finally {
+    page.cleanup();
+  }
+}
+
+/** A canvas as image file bytes. */
+export function canvasBytes(
+  canvas: HTMLCanvasElement,
+  type: 'image/png' | 'image/jpeg',
+  quality = 0.88,
+): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return reject(new Error('The page could not be turned into an image.'));
+        void blob.arrayBuffer().then((buffer) => resolve(new Uint8Array(buffer)));
+      },
+      type,
+      quality,
+    );
+  });
+}
+
+/** The canvas drawn on white, for formats with no transparency (JPEG). */
+export function onWhite(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  const flat = document.createElement('canvas');
+  flat.width = canvas.width;
+  flat.height = canvas.height;
+  const context = flat.getContext('2d');
+  if (context) {
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, flat.width, flat.height);
+    context.drawImage(canvas, 0, 0);
+  }
+  return flat;
+}

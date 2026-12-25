@@ -41,12 +41,29 @@ describe('addTextLayer', () => {
     expect(await pageContent(result.bytes, 1)).toContain(hex('Sideways'));
   });
 
-  it('skips words the built-in font can’t encode, and counts them', async () => {
+  it('writes words in other scripts with an invisible font that maps back to Unicode', async () => {
     const source = await PDFDocument.create();
     source.addPage();
     const result = await addTextLayer(await source.save(), [
-      { page: 0, words: [{ text: '請求書', x: 1, y: 1, width: 10, height: 10 }] },
+      {
+        page: 0,
+        words: [
+          { text: 'नमस्ते', x: 1, y: 1, width: 40, height: 10 },
+          { text: 'Total', x: 50, y: 1, width: 30, height: 10 },
+        ],
+      },
     ]);
-    expect(result).toMatchObject({ words: 0, skipped: 1 });
+    expect(result).toMatchObject({ words: 2, skipped: 0 });
+    const doc = await PDFDocument.load(result.bytes);
+    const cmaps = doc.context
+      .enumerateIndirectObjects()
+      .map(([, o]) => o)
+      .filter((o): o is PDFRawStream => o instanceof PDFRawStream)
+      .map((s) => new TextDecoder('latin1').decode(decodePDFRawStream(s).decode()))
+      .filter((text) => text.includes('beginbfchar'));
+    expect(cmaps).toHaveLength(1);
+    // न is U+0928.
+    expect(cmaps[0]).toContain('<0928>');
+    expect(await pageContent(result.bytes, 0)).toContain(hex('Total'));
   });
 });

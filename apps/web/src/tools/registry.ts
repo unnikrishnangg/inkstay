@@ -25,10 +25,18 @@ export interface ToolInfo {
 }
 
 export const TOOL_GROUPS: readonly ToolGroup[] = [
-  { id: 'organise', name: 'Organise', summary: 'Combine, split and rearrange pages.' },
+  { id: 'organise', name: 'Organise', summary: 'Combine, split, rearrange and resize pages.' },
   { id: 'edit', name: 'Sign & edit', summary: 'Fill in, sign, mark up and stamp.' },
-  { id: 'convert', name: 'Convert', summary: 'Images and scans to PDF, and back.' },
-  { id: 'optimise', name: 'Optimise', summary: 'Shrink, repair and make text searchable.' },
+  {
+    id: 'convert',
+    name: 'Convert',
+    summary: 'PDFs to Word, text and images; images and scans to PDF.',
+  },
+  {
+    id: 'optimise',
+    name: 'Optimise',
+    summary: 'Shrink, clean up, repair and make text searchable.',
+  },
   { id: 'security', name: 'Security', summary: 'Passwords, redaction and checking changes.' },
 ];
 
@@ -57,6 +65,14 @@ export const TOOLS: readonly ToolInfo[] = [
     group: 'optimise',
     takesPdf: true,
     page: lazy(() => import('./compress/CompressTool')),
+  },
+  {
+    id: 'pdf-to-word',
+    name: 'PDF to Word',
+    summary: 'Turn a PDF into a Word document you can edit.',
+    group: 'convert',
+    takesPdf: true,
+    page: lazy(() => import('./pdf-to-word/PdfToWordTool')),
   },
   {
     id: 'split',
@@ -139,6 +155,14 @@ export const TOOLS: readonly ToolInfo[] = [
     page: lazy(() => import('./reorder/ReorderTool')),
   },
   {
+    id: 'remove-blank',
+    name: 'Remove blank pages',
+    summary: 'Find empty pages, check them, and take them out.',
+    group: 'organise',
+    takesPdf: true,
+    page: lazy(() => import('./remove-blank/RemoveBlankTool')),
+  },
+  {
     id: 'redact',
     name: 'Redact',
     summary: 'Permanently remove text and images, not just cover them.',
@@ -173,10 +197,34 @@ export const TOOLS: readonly ToolInfo[] = [
   {
     id: 'ocr',
     name: 'Make searchable',
-    summary: 'Recognise English text in scans, so you can search and copy it.',
+    summary: 'Recognise the text in scans, so you can search and copy it.',
     group: 'optimise',
     takesPdf: true,
     page: lazy(() => import('./ocr/OcrTool')),
+  },
+  {
+    id: 'image-to-text',
+    name: 'Image to text',
+    summary: 'Read the text in a photo, screenshot or scan.',
+    group: 'convert',
+    takesPdf: false,
+    page: lazy(() => import('./image-to-text/ImageToTextTool')),
+  },
+  {
+    id: 'pdf-to-text',
+    name: 'PDF to text',
+    summary: 'Copy out all of a PDF’s text as a plain text file.',
+    group: 'convert',
+    takesPdf: true,
+    page: lazy(() => import('./pdf-to-text/PdfToTextTool')),
+  },
+  {
+    id: 'clean-scan',
+    name: 'Clean up scan',
+    summary: 'Whiten the paper, darken the text, straighten crooked pages.',
+    group: 'optimise',
+    takesPdf: true,
+    page: lazy(() => import('./clean-scan/CleanScanTool')),
   },
   {
     id: 'compare',
@@ -193,6 +241,46 @@ export const TOOLS: readonly ToolInfo[] = [
     group: 'organise',
     takesPdf: true,
     page: lazy(() => import('./crop/CropTool')),
+  },
+  {
+    id: 'resize',
+    name: 'Resize pages',
+    summary: 'Fit every page to A4, Letter or another paper size.',
+    group: 'organise',
+    takesPdf: true,
+    page: lazy(() => import('./resize/ResizeTool')),
+  },
+  {
+    id: 'pages-per-sheet',
+    name: 'Pages per sheet',
+    summary: 'Print 2, 4 or more pages on each sheet of paper.',
+    group: 'organise',
+    takesPdf: true,
+    page: lazy(() => import('./pages-per-sheet/PagesPerSheetTool')),
+  },
+  {
+    id: 'booklet',
+    name: 'Booklet',
+    summary: 'Arrange pages to print double-sided and fold into a booklet.',
+    group: 'organise',
+    takesPdf: true,
+    page: lazy(() => import('./booklet/BookletTool')),
+  },
+  {
+    id: 'greyscale',
+    name: 'Greyscale',
+    summary: 'Turn colours into greys, ready for black-and-white printing.',
+    group: 'convert',
+    takesPdf: true,
+    page: lazy(() => import('./greyscale/GreyscaleTool')),
+  },
+  {
+    id: 'extract-images',
+    name: 'Extract pictures',
+    summary: 'Save the photos and pictures inside a PDF.',
+    group: 'convert',
+    takesPdf: true,
+    page: lazy(() => import('./extract-images/ExtractImagesTool')),
   },
   {
     id: 'flatten',

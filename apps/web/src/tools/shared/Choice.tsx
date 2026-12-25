@@ -68,3 +68,23 @@ export function TextField({ label, value, onChange, hint, inputMode = 'text', er
     </div>
   );
 }
+
+interface TickProps {
+  readonly label: string;
+  readonly checked: boolean;
+  readonly onChange: (checked: boolean) => void;
+}
+
+/** One tick box, drawn like the options of a Choice. */
+export function Tick({ label, checked, onChange }: TickProps) {
+  return (
+    <label className="choice__option">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.currentTarget.checked)}
+      />
+      <span>{label}</span>
+    </label>
+  );
+}

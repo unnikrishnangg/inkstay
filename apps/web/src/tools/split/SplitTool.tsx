@@ -1,5 +1,6 @@
 import type { PdfSummary } from '@inkstay/core';
 import { chunkPages, describePages, parseRangeGroups } from '@inkstay/core/ranges';
+import { formatSize, parseSize } from '@inkstay/core/sizes';
 import { zipSync } from 'fflate';
 import { useState } from 'react';
 import { baseName } from '../../download';
@@ -9,7 +10,7 @@ import { Choice, TextField } from '../shared/Choice';
 import { RunAction, pdfOutput, type RunOutcome } from '../shared/RunAction';
 import { SingleFileTool } from '../shared/SingleFileTool';
 
-type Mode = 'ranges' | 'every' | 'each';
+type Mode = 'ranges' | 'every' | 'each' | 'size';
 
 export default function SplitTool() {
   return (
@@ -24,31 +25,74 @@ function SplitOptions({ file, summary }: { readonly file: File; readonly summary
   const [mode, setMode] = useState<Mode>('ranges');
   const [ranges, setRanges] = useState('');
   const [every, setEvery] = useState('2');
+  const [size, setSize] = useState('10 MB');
+  const parsedSize = parseSize(size);
 
   const everyN = Number(every);
   const everyValid = Number.isInteger(everyN) && everyN >= 1 && everyN < count;
   const parsedRanges = parseRangeGroups(ranges, count);
   const groups =
-    mode === 'each'
-      ? chunkPages(count, 1)
-      : mode === 'every'
-        ? everyValid
-          ? chunkPages(count, everyN)
-          : null
-        : parsedRanges.ok
-          ? parsedRanges.groups.map((g) => [...g])
-          : null;
+    mode === 'size'
+      ? []
+      : mode === 'each'
+        ? chunkPages(count, 1)
+        : mode === 'every'
+          ? everyValid
+            ? chunkPages(count, everyN)
+            : null
+          : parsedRanges.ok
+            ? parsedRanges.groups.map((g) => [...g])
+            : null;
 
   const blocked =
     count < 2
       ? 'This PDF has only one page, so there’s nothing to split.'
-      : groups === null
-        ? mode === 'every'
-          ? `Enter a number from 1 to ${count - 1}.`
-          : 'Enter the page ranges to split into.'
-        : undefined;
+      : mode === 'size'
+        ? parsedSize.ok
+          ? file.size <= parsedSize.bytes
+            ? `This PDF is already ${formatSize(file.size)}, under that size.`
+            : undefined
+          : parsedSize.message
+        : groups === null
+          ? mode === 'every'
+            ? `Enter a number from 1 to ${count - 1}.`
+            : 'Enter the page ranges to split into.'
+          : undefined;
+
+  async function runBySize(maxBytes: number): Promise<RunOutcome> {
+    const result = await getCore().splitBySize(await bytesOf(file), maxBytes);
+    if (!result.ok) return { ok: false, message: failureMessage(result) };
+    const base = baseName(file.name);
+    const names = result.groups.map(
+      (g, i) => `${base}-part-${i + 1}-pages-${describePages(g).replace(/, /g, '_')}.pdf`,
+    );
+    const oversized =
+      result.oversized.length > 0
+        ? `; page ${describePages(result.oversized)} ${result.oversized.length === 1 ? 'is' : 'are'} bigger than ${formatSize(maxBytes)} on ${result.oversized.length === 1 ? 'its' : 'their'} own, so compress first to get under it`
+        : '';
+    const zip = zipSync(
+      Object.fromEntries(result.files.map((bytes, i) => [names[i] ?? `part-${i + 1}.pdf`, bytes])),
+      {
+        level: 0,
+      },
+    );
+    return {
+      ok: true,
+      output: {
+        name: `${base}-split.zip`,
+        bytes: zip,
+        type: 'application/zip',
+        detail: `${result.files.length} PDFs in a zip file, each up to ${formatSize(maxBytes)}${oversized}`,
+      },
+    };
+  }
 
   async function run(): Promise<RunOutcome> {
+    if (mode === 'size') {
+      return parsedSize.ok
+        ? runBySize(parsedSize.bytes)
+        : { ok: false, message: parsedSize.message };
+    }
     if (!groups) return { ok: false, message: 'Enter the page ranges to split into.' };
     const result = await getCore().split(await bytesOf(file), groups);
     if (!result.ok) return { ok: false, message: failureMessage(result) };
@@ -82,6 +126,7 @@ function SplitOptions({ file, summary }: { readonly file: File; readonly summary
           { value: 'ranges', label: 'By page ranges' },
           { value: 'every', label: 'Every few pages' },
           { value: 'each', label: 'Every page into its own file' },
+          { value: 'size', label: 'Into files under a size, for email or uploads' },
         ]}
       />
       {mode === 'ranges' && (
@@ -109,6 +154,15 @@ function SplitOptions({ file, summary }: { readonly file: File; readonly summary
         />
       )}
       {mode === 'each' && <p className="options__note">Makes {count} files, one page each.</p>}
+      {mode === 'size' && (
+        <TextField
+          label="Largest size for each file"
+          value={size}
+          onChange={setSize}
+          hint={`For example 10 MB for most email, or 500 KB. This PDF is ${formatSize(file.size)}.`}
+          error={size.trim() !== '' && !parsedSize.ok ? parsedSize.message : undefined}
+        />
+      )}
       <RunAction label="Split PDF" workingLabel="Splitting…" blocked={blocked} run={run} />
     </>
   );

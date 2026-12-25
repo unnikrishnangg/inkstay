@@ -137,3 +137,34 @@ function readOrientation(view: DataView, tiff: number, end: number): number {
   }
   return 1;
 }
+
+/** A picture of a whole page, and the size the page should be, in points. */
+export interface PagePicture {
+  readonly image: ImageInput;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** One page per picture, each filling a page of the size given (Clean up scan). */
+export async function picturesToPdf(pictures: readonly PagePicture[]): Promise<Uint8Array> {
+  if (pictures.length === 0) throw new ToolError('too-few-files', 'There are no pages to save.');
+  const doc = await PDFDocument.create();
+  doc.setProducer('Inkstay');
+  for (const [index, picture] of pictures.entries()) {
+    let embedded;
+    try {
+      embedded =
+        picture.image.kind === 'jpeg'
+          ? await doc.embedJpg(picture.image.bytes)
+          : await doc.embedPng(picture.image.bytes);
+    } catch (cause) {
+      throw new ToolError('unsupported-image', 'A page picture couldn’t be read.', index, {
+        cause,
+      });
+    }
+    doc
+      .addPage([picture.width, picture.height])
+      .drawImage(embedded, { x: 0, y: 0, width: picture.width, height: picture.height });
+  }
+  return doc.save();
+}

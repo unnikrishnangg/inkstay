@@ -4,6 +4,7 @@ import type {
   Failure,
   InspectResult,
   PropertiesResult,
+  SavedImage,
   ToolFilesResult,
   ToolResult,
 } from './core.worker';
@@ -49,4 +50,4 @@ export async function imagesToPdfFiles(
   return getCore().imagesToPdf(transfer(buffers, buffers), options);
 }
 
-export type { Failure, InspectResult, PropertiesResult, ToolFilesResult, ToolResult };
+export type { Failure, InspectResult, PropertiesResult, SavedImage, ToolFilesResult, ToolResult };

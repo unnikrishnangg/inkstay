@@ -32,3 +32,16 @@ English `best_int` model from tessdata (Apache-2.0, packaged as `@tesseract.js-d
 - English only for now. Other languages need their models and, for non-Latin scripts, a
   Unicode font for the invisible text (see ADR 0003); the built-in font skips words it can't
   encode and the count is reported.
+
+## Update: more languages (0.2)
+
+Fifteen languages are offered: English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi,
+Punjabi, Tamil, Telugu, German, French, Italian, Portuguese and Spanish, each from its
+`@tesseract.js-data/*` package (MIT; the models are Apache-2.0). The build serves one model per
+package the web app depends on, from this site; a model downloads only when someone picks that
+language. English can be read alongside any of them, for mixed documents.
+
+For non-Latin scripts, the invisible text layer uses a font with no glyphs at all, only a
+ToUnicode map from its codes to the recognised characters (the idea Tesseract's own PDF output
+uses). The text is invisible, so no shapes are needed, and any script can be found, selected
+and copied. Latin text still uses Helvetica.

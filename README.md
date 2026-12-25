@@ -14,7 +14,7 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 
 ![Filling in and signing a tenancy agreement in Inkstay, then saving it. Nothing is uploaded.](docs/images/walkthrough.gif)
 
-> **Status:** all 23 tools work. Saved profiles, offline install and form templates are next; see
+> **Status:** all 33 tools work. Saved profiles, offline install and form templates are next; see
 > the [roadmap](#roadmap).
 
 ## The privacy promise
@@ -36,15 +36,15 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 
 ![The Inkstay home page: every tool grouped by job, with a filter for each group.](docs/images/home.png)
 
-| Group       | Tools                                                                                                                             | Status     |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Organise    | Merge, split, extract, delete, reorder (drag page previews), rotate, crop                                                         | ✅ Working |
-| Sign & edit | Fill & sign (form fields, text, ✓/✗ marks, dates, a drawn or typed signature saved on this device if you choose); flatten         | ✅ Working |
-| Sign & edit | Edit & annotate (text in any script, highlights, boxes, pictures, white-out); watermark; page numbers                             | ✅ Working |
-| Convert     | Images → PDF (JPG, PNG, WebP, GIF; phone photos the right way up); PDF → images (PNG or JPG, up to 300 dpi); scan with the camera | ✅ Working |
-| Optimise    | Compress (photos and scans scaled down; text stays sharp); repair; make searchable (English OCR); document properties             | ✅ Working |
-| Security    | Protect (AES-256), unlock (when you know the password), redact (removes the text, not just covers it), compare two versions       | ✅ Working |
-| Phase 2     | Detect fields on flat and scanned PDFs, reusable form templates                                                                   | Designed   |
+| Group       | Tools                                                                                                                                                                                                  | Status     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Organise    | Merge, split (by ranges, or into files under a size), extract, delete, remove blank pages, reorder, rotate, crop, resize to A4/Letter, pages per sheet, booklet                                        | ✅ Working |
+| Sign & edit | Fill & sign (form fields, text, ✓/✗ marks, dates, a drawn or typed signature saved on this device if you choose); flatten                                                                              | ✅ Working |
+| Sign & edit | Edit & annotate (text in any script, highlights, boxes, pictures, white-out); watermark; page numbers                                                                                                  | ✅ Working |
+| Convert     | PDF → Word (editable text, or exact page pictures); PDF → text; image → text; images → PDF; PDF → images (up to 300 dpi); extract pictures; greyscale; scan with the camera                            | ✅ Working |
+| Optimise    | Compress (three levels, or under a size you choose); clean up scan (white paper, dark text, straightened); repair; make searchable (OCR in 15 languages, including 9 Indian ones); document properties | ✅ Working |
+| Security    | Protect (AES-256), unlock (when you know the password, with tips for common document passwords), redact (removes the text, not just covers it), compare two versions                                   | ✅ Working |
+| Phase 2     | Detect fields on flat and scanned PDFs, reusable form templates                                                                                                                                        | Designed   |
 
 Tools that copy pages into a new file (split, extract, delete) make sure nothing from the pages
 you left out is hidden inside the new file. Bookmarks aren't carried over by these tools yet.
@@ -56,12 +56,13 @@ it from the file.
 
 ## Roadmap
 
-| Release | Contents                                                                                          |
-| ------- | ------------------------------------------------------------------------------------------------- |
-| 0.1     | ✅ All 23 tools: organise, convert, fill & sign, edit, page details, security, optimise, advanced |
-| 1.0     | Saved profiles and auto-fill, offline install, full accessibility audit, performance pass         |
-| 1.x     | More OCR languages, Unicode fonts for stamps, freehand drawing, bookmarks kept by page tools      |
-| 2.x     | Field detection on flat and scanned forms, reusable form templates                                |
+| Release | Contents                                                                                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1     | ✅ 23 tools: organise, convert, fill & sign, edit, page details, security, optimise, advanced                                                                          |
+| 0.2     | ✅ 10 more: PDF to Word and text, image to text, clean up scan, remove blank pages, resize, pages per sheet, booklet, greyscale, extract pictures; OCR in 15 languages |
+| 1.0     | Saved profiles and auto-fill, offline install, full accessibility audit, performance pass                                                                              |
+| 1.x     | Word → PDF, Unicode fonts for stamps, freehand drawing, bookmarks kept by page tools                                                                                   |
+| 2.x     | Field detection on flat and scanned forms, reusable form templates                                                                                                     |
 
 ## Run it locally
 
