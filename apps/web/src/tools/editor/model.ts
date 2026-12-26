@@ -2,6 +2,7 @@ import type { EditItem, Placement } from '@inkstay/core';
 
 /** What the toolbar can place on a page. */
 export type ItemTool =
+  | 'edit-text'
   | 'text'
   | 'date'
   | 'check'
@@ -24,9 +25,24 @@ export type EditorItem = Placement & { readonly id: number } & (
         readonly label: string;
       }
     | { readonly kind: 'check' | 'cross' | 'highlight' | 'rectangle' | 'whiteout' | 'redact' }
+    | {
+        /** Words already on the page being changed. The box covers them as they are now. */
+        readonly kind: 'textedit';
+        readonly original: string;
+        readonly text: string;
+        readonly baseline: number;
+        readonly size: number;
+        readonly family: 'serif' | 'sans-serif' | 'monospace';
+        readonly bold: boolean;
+        readonly italic: boolean;
+        /** For the preview only: the paper colour behind the words, and an ink that shows on it. */
+        readonly background: string;
+        readonly ink: string;
+      }
   );
 
 export const TOOL_LABELS: Record<ItemTool, string> = {
+  'edit-text': 'Edit text',
   text: 'Text',
   date: 'Date',
   check: 'Tick',
@@ -57,6 +73,8 @@ export function describeItem(item: EditorItem): string {
       return 'White-out';
     case 'redact':
       return 'Redaction';
+    case 'textedit':
+      return `Changing “${item.original.slice(0, 30)}”`;
   }
 }
 
@@ -71,6 +89,8 @@ export function toEditItem(item: EditorItem): EditItem | null {
       return { ...at, kind: 'image', bytes: item.bytes, format: item.format };
     case 'redact':
       return null; // Redactions are burned into the page image instead.
+    case 'textedit':
+      return null; // Sent as text edits, which change the words already there.
     default:
       return { ...at, kind: item.kind };
   }

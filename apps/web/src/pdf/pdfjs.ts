@@ -32,6 +32,9 @@ export async function openPdf(bytes: Uint8Array, password?: string): Promise<Ope
     wasmUrl: `${ASSETS}wasm/`,
     iccUrl: `${ASSETS}iccs/`,
     enableXfa: false,
+    // Keeps each font's name, which is how bold and italic text is recognised (PDF to Word,
+    // Edit text).
+    fontExtraProperties: true,
     ...(password === undefined ? {} : { password }),
   });
   try {

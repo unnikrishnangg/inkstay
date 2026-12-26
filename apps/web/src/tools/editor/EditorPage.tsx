@@ -1,6 +1,7 @@
 import type { FieldInfo } from '@inkstay/core';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { renderPage, type PDFPageProxy } from '../../pdf/pdfjs';
+import { editableRuns, type EditableRun } from '../../pdf/text';
 import { FieldInput } from './FieldInput';
 import { ItemView } from './ItemView';
 import { TOOL_LABELS, type EditorItem, type ItemTool } from './model';
@@ -29,6 +30,11 @@ interface Props {
     rect: { x: number; y: number; width: number; height: number },
   ) => void;
   readonly onPlace: (page: number, x: number, y: number) => void;
+  readonly onEditRun: (
+    page: number,
+    run: EditableRun,
+    colours: { background: string; ink: string },
+  ) => void;
   readonly onSelect: (id: number | null) => void;
   readonly onChangeItem: (id: number, change: Partial<EditorItem>) => void;
   readonly onRemoveItem: (id: number) => void;
@@ -42,6 +48,8 @@ export function EditorPage(props: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const section = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
+  const [runs, setRuns] = useState<readonly EditableRun[] | null>(null);
+  const editing = tool === 'edit-text';
 
   useEffect(() => {
     const element = section.current;
@@ -77,6 +85,58 @@ export function EditorPage(props: Props) {
     };
   }, [visible, page.proxy, cssWidth]);
 
+  // The page's lines of text, read once, the first time Edit text is chosen.
+  useEffect(() => {
+    if (!editing || !visible || runs) return;
+    let current = true;
+    void editableRuns(page.proxy)
+      .then((found) => {
+        if (current) setRuns(found);
+      })
+      .catch(() => {
+        if (current) setRuns([]);
+      });
+    return () => {
+      current = false;
+    };
+  }, [editing, visible, runs, page.proxy]);
+
+  /**
+   * The paper colour around a line, read from the drawn page, so the preview of an edit sits
+   * on the same colour (white text on a dark band stays readable). The saved file doesn't need
+   * this: the old words are taken out, and whatever was behind them shows.
+   */
+  function coloursAround(run: EditableRun): { background: string; ink: string } {
+    const fallback = { background: '#ffffff', ink: '#111111' };
+    const target = canvas.current;
+    const context = target?.getContext('2d', { willReadFrequently: true });
+    if (!target || !context || target.width === 0) return fallback;
+    const k = (target.width / cssWidth) * scale;
+    const top = page.height - run.baseline - run.size * 0.95;
+    const bottom = page.height - run.baseline + run.size * 0.35;
+    const points = [
+      [run.x - 2, top],
+      [run.x + run.width + 2, top],
+      [run.x - 2, bottom],
+      [run.x + run.width + 2, bottom],
+      [run.x + run.width / 2, top],
+      [run.x + run.width / 2, bottom],
+    ];
+    const samples = points.map(([px = 0, py = 0]) => {
+      const x = Math.min(target.width - 1, Math.max(0, Math.round(px * k)));
+      const y = Math.min(target.height - 1, Math.max(0, Math.round(py * k)));
+      const [r = 255, g = 255, b = 255] = context.getImageData(x, y, 1, 1).data;
+      return { r, g, b, light: 0.299 * r + 0.587 * g + 0.114 * b };
+    });
+    samples.sort((p, q) => p.light - q.light);
+    const middle = samples[Math.floor(samples.length / 2)];
+    if (!middle) return fallback;
+    return {
+      background: `rgb(${middle.r} ${middle.g} ${middle.b})`,
+      ink: middle.light < 128 ? '#ffffff' : '#111111',
+    };
+  }
+
   /** Form-field rectangles in page space → CSS pixels on the rotated, scaled page. */
   const viewport = page.proxy.getViewport({ scale, rotation: page.proxy.rotate });
   const toBox = (rect: readonly number[]): [number, number, number, number] => {
@@ -103,7 +163,7 @@ export function EditorPage(props: Props) {
     >
       <div className="editor-page__bar">
         <span className="editor-page__number">Page {index + 1}</span>
-        {tool && (
+        {tool && !editing && (
           <button
             type="button"
             className="quiet-button"
@@ -120,7 +180,7 @@ export function EditorPage(props: Props) {
         <canvas ref={canvas} className="editor-page__canvas" aria-hidden="true" />
         <div
           className="editor-page__overlay"
-          data-placing={tool ? '' : undefined}
+          data-placing={tool && !editing ? '' : undefined}
           onClick={place}
           role="presentation"
         >
@@ -146,6 +206,34 @@ export function EditorPage(props: Props) {
                 />
               ) : null,
             ),
+          )}
+          {editing &&
+            runs?.map((run, r) =>
+              props.items.some(
+                (i) =>
+                  i.kind === 'textedit' &&
+                  i.original === run.text &&
+                  Math.abs(i.baseline - run.baseline) < 0.5,
+              ) ? null : (
+                <button
+                  key={r}
+                  type="button"
+                  className="text-run"
+                  aria-label={`Edit “${run.text}”`}
+                  style={{
+                    left: `${run.x * scale}px`,
+                    top: `${(page.height - run.baseline - run.size * 0.9) * scale}px`,
+                    width: `${run.width * scale}px`,
+                    height: `${run.size * 1.15 * scale}px`,
+                  }}
+                  onClick={() => props.onEditRun(index, run, coloursAround(run))}
+                />
+              ),
+            )}
+          {editing && runs?.length === 0 && (
+            <p className="editor-page__empty">
+              No text to edit on this page. If it’s a scan, it’s a picture of words.
+            </p>
           )}
           {props.items.map((item) => (
             <ItemView

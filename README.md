@@ -40,7 +40,7 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
 | Organise    | Merge, split (by ranges, or into files under a size), extract, delete, remove blank pages, reorder, rotate, crop, resize to A4/Letter, pages per sheet, booklet                                        | ✅ Working |
 | Sign & edit | Fill & sign (form fields, text, ✓/✗ marks, dates, a drawn or typed signature saved on this device if you choose); flatten                                                                              | ✅ Working |
-| Sign & edit | Edit & annotate (text in any script, highlights, boxes, pictures, white-out); watermark; page numbers                                                                                                  | ✅ Working |
+| Sign & edit | Edit & annotate (change existing text, text in any script, highlights, boxes, pictures, white-out); watermark; page numbers                                                                            | ✅ Working |
 | Convert     | PDF → Word (editable text, or exact page pictures); PDF → text; image → text; images → PDF; PDF → images (up to 300 dpi); extract pictures; greyscale; scan with the camera                            | ✅ Working |
 | Optimise    | Compress (three levels, or under a size you choose); clean up scan (white paper, dark text, straightened); repair; make searchable (OCR in 15 languages, including 9 Indian ones); document properties | ✅ Working |
 | Security    | Protect (AES-256), unlock (when you know the password, with tips for common document passwords), redact (removes the text, not just covers it), compare two versions                                   | ✅ Working |
@@ -51,8 +51,10 @@ you left out is hidden inside the new file. Bookmarks aren't carried over by the
 Watermarks and page numbers use a built-in Latin font for now; other scripts are refused rather
 than printed as "?". In Fill & sign, answers in any script are kept and drawn by your PDF viewer,
 and text boxes in other scripts are saved as images. Font details are in
-[ADR 0003](docs/adr/0003-text-fonts-and-scripts.md). White-out covers content but doesn't remove
-it from the file.
+[ADR 0003](docs/adr/0003-text-fonts-and-scripts.md). Edit text changes a line at a time and
+doesn't rewrap; it takes the old words out of the file, and says so when it can only cover them
+([ADR 0012](docs/adr/0012-editing-existing-text.md)). White-out takes out the words under it,
+but pictures underneath stay; use Redact for those.
 
 ## Roadmap
 

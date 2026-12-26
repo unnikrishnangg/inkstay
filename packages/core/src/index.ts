@@ -63,14 +63,23 @@ export {
 export { repairPdf, type RepairResult } from './repair';
 export {
   applyEdits,
+  editPdf,
   readFormFields,
   type EditItem,
   type EditRequest,
+  type EditResult,
   type FieldInfo,
   type FieldKind,
   type FieldWidget,
   type Placement,
 } from './edit';
+export {
+  editExistingText,
+  parseToUnicode,
+  type ShownBox,
+  type TextEditReport,
+  type TextReplacement,
+} from './textedit';
 export { redactPages, type FlattenedPage, type RedactOptions } from './redact';
 export {
   addTextLayer,

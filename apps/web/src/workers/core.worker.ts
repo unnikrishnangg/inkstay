@@ -19,6 +19,7 @@ import {
   type PaperSize,
   type SheetLayout,
   applyEdits,
+  editPdf,
   readFormFields,
   redactPages,
   compressPdf,
@@ -43,6 +44,7 @@ import {
   type CompressionLevel,
   type DocumentProperties,
   type EditRequest,
+  type TextEditReport,
   type FlattenedPage,
   type RedactOptions,
   type FieldInfo,
@@ -224,6 +226,9 @@ export type SizeSplitResult =
     }
   | Failure;
 
+export type EditToolResult =
+  { readonly ok: true; readonly bytes: Uint8Array; readonly text: TextEditReport } | Failure;
+
 export type GreyscaleToolResult =
   { readonly ok: true; readonly bytes: Uint8Array; readonly imagesKept: number } | Failure;
 
@@ -343,6 +348,15 @@ const api = {
 
   applyEdits: (buffer: ArrayBuffer, request: EditRequest) =>
     runTool(() => applyEdits(bytes(buffer), request)),
+
+  async editPdf(buffer: ArrayBuffer, request: EditRequest): Promise<EditToolResult> {
+    try {
+      const result = await editPdf(bytes(buffer), request);
+      return transfer({ ok: true, ...result }, [result.bytes.buffer]);
+    } catch (error) {
+      return failure(error);
+    }
+  },
 
   redact: (buffer: ArrayBuffer, pages: FlattenedPage[], options: RedactOptions) =>
     runTool(() => redactPages(bytes(buffer), pages, options)),

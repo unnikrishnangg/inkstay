@@ -17,6 +17,7 @@ import {
   type PDFPage,
 } from './pdf-lib';
 import { canUseStandardFont } from './text';
+import { editExistingText, type TextEditReport, type TextReplacement } from './textedit';
 
 /* ---------- Reading a form ---------- */
 
@@ -159,6 +160,8 @@ export interface EditRequest {
   /** New values by field name: text for text, choice and radio fields; true/false for checkboxes. */
   readonly fields: Readonly<Record<string, string | boolean>>;
   readonly items: readonly EditItem[];
+  /** Words already on the pages to change or delete. */
+  readonly textEdits?: readonly TextReplacement[];
   /** Turn the fields into page content so they can't be changed. */
   readonly flatten: boolean;
 }
@@ -173,6 +176,19 @@ const INK = rgb(0.06, 0.09, 0.2);
  * and Preview all do. Such a form can't be flattened yet, so we refuse rather than lose text.
  */
 export async function applyEdits(bytes: Uint8Array, request: EditRequest): Promise<Uint8Array> {
+  return (await editPdf(bytes, request)).bytes;
+}
+
+export interface EditResult {
+  readonly bytes: Uint8Array;
+  readonly text: TextEditReport;
+}
+
+/**
+ * applyEdits, also saying how changes to existing words went. Old words that are changed, or
+ * under a white-out, are deleted from the file, not just covered (see textedit.ts).
+ */
+export async function editPdf(bytes: Uint8Array, request: EditRequest): Promise<EditResult> {
   const doc = await loadForEditing(bytes);
   const pageCount = doc.getPageCount();
   let needsViewerAppearances = false;
@@ -204,6 +220,12 @@ export async function applyEdits(bytes: Uint8Array, request: EditRequest): Promi
     }
   }
 
+  const text = await editExistingText(
+    doc,
+    request.textEdits ?? [],
+    request.items.filter((i) => i.kind === 'whiteout'),
+  );
+
   const font = request.items.some((i) => i.kind === 'text')
     ? await doc.embedFont(StandardFonts.Helvetica)
     : undefined;
@@ -222,13 +244,13 @@ export async function applyEdits(bytes: Uint8Array, request: EditRequest): Promi
       );
     }
     doc.getForm().flatten();
-    return doc.save();
+    return { bytes: await doc.save(), text };
   }
   if (needsViewerAppearances) {
     doc.getForm().acroForm.dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
-    return doc.save({ updateFieldAppearances: false });
+    return { bytes: await doc.save({ updateFieldAppearances: false }), text };
   }
-  return doc.save();
+  return { bytes: await doc.save(), text };
 }
 
 async function drawItem(

@@ -17,6 +17,7 @@ a new record, rather than by editing the old one.
 | [0009](0009-ocr-with-tesseract.md)          | OCR with tesseract.js, served from our origin    | Accepted                   |
 | [0010](0010-hosting-on-cloudflare-pages.md) | Hosting on Cloudflare Pages, CSP as a header     | Accepted                   |
 | [0011](0011-conversion-and-page-tools.md)   | Word export, greyscale and page pictures         | Accepted                   |
+| [0012](0012-editing-existing-text.md)       | Editing the words already on a page              | Accepted                   |
 
 New record: copy the format of an existing one (Context → Decision → Consequences), number
 it next, and add it to this table in the same PR as the change it describes.

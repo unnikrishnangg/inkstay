@@ -85,7 +85,7 @@ export const TOOLS: readonly ToolInfo[] = [
   {
     id: 'annotate',
     name: 'Edit & annotate',
-    summary: 'Add text, highlights, boxes, pictures and white-out.',
+    summary: 'Change the words on a page, or add text, highlights, boxes and pictures.',
     group: 'edit',
     takesPdf: true,
     page: lazy(() => import('./annotate/AnnotateTool')),

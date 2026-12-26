@@ -1983,6 +1983,62 @@ textarea.field-input {
   box-shadow: 0 0 0 1px var(--rule);
 }
 
+/* Edit text: each line of the page's own text is a button over the words. */
+.text-run {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  outline: 1px dashed rgb(45 70 200 / 0.35);
+  cursor: text;
+}
+
+.text-run:hover {
+  background: rgb(45 70 200 / 0.12);
+  outline-color: var(--royal);
+}
+
+.text-run:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 1px;
+}
+
+.item[data-kind='textedit'] {
+  cursor: text;
+}
+
+.item__edit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 1px;
+  white-space: pre;
+  border: 0;
+  border-radius: 0;
+}
+
+.item__edit:focus-visible {
+  outline: none;
+}
+
+.editor-page__empty {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 90%;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-field);
+}
+
 .item__resize {
   position: absolute;
   right: -7px;

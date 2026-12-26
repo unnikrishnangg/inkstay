@@ -41,7 +41,8 @@ continue with another tool on the same file. Works offline once loaded.
 - Fonts are self-hosted: Public Sans (text) and Mrs Saint Delafield (signature wordmark).
 - React 19 + Vite, plain CSS with design tokens in `src/styles/tokens.css`. Hash routing.
 - No accounts, no storage of files; saved signatures live in IndexedDB on the device.
-- Known limits: watermarks and page numbers use Latin text only.
+- Known limits: watermarks and page numbers use Latin text only. Edit text changes one line at a
+  time and doesn't rewrap.
 
 ## Brand Commitments
 

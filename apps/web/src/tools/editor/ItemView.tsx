@@ -17,6 +17,16 @@ interface Props {
 
 const MIN = 6;
 
+let measurer: CanvasRenderingContext2D | null | undefined;
+
+/** How wide a line will be in the browser's look-alike font, in CSS pixels. */
+function measure(text: string, font: string): number {
+  measurer ??= document.createElement('canvas').getContext('2d');
+  if (!measurer) return 0;
+  measurer.font = font;
+  return measurer.measureText(text).width;
+}
+
 /**
  * One placed item. Drag it to move, drag its corner to resize. With the keyboard: arrow keys
  * move it (Shift for bigger steps), + and − resize it, Delete removes it.
@@ -31,7 +41,9 @@ export function ItemView(props: Props) {
   // A newly placed item takes focus, so keyboard users can move it straight away.
   // (Text boxes focus their text area instead, ready for typing.)
   useEffect(() => {
-    if (props.autoFocus && item.kind !== 'text') wrapper.current?.focus();
+    if (props.autoFocus && item.kind !== 'text' && item.kind !== 'textedit') {
+      wrapper.current?.focus();
+    }
     // Only when first placed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -71,6 +83,14 @@ export function ItemView(props: Props) {
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return; // Typing in a text box.
+    if (item.kind === 'textedit') {
+      // Changed words stay where the old ones were: nothing to move or resize.
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        props.onRemove();
+      }
+      return;
+    }
     const step = event.shiftKey ? 10 : 1;
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [-step, 0],
@@ -95,12 +115,31 @@ export function ItemView(props: Props) {
     }
   }
 
+  const font =
+    item.kind === 'textedit'
+      ? `${item.italic ? 'italic ' : ''}${item.bold ? '700 ' : '400 '}${item.size * scale}px ${
+          item.family === 'serif'
+            ? 'Times, "Times New Roman", serif'
+            : item.family === 'monospace'
+              ? 'Courier, monospace'
+              : 'Helvetica, Arial, sans-serif'
+        }`
+      : '';
+  // A changed line grows with what's typed, as it will on the page.
+  const width =
+    item.kind === 'textedit'
+      ? Math.max(item.width * scale, measure(item.text, font) + 4)
+      : item.width * scale;
   const style = {
     left: `${item.x * scale}px`,
     top: `${(pageHeight - item.y - item.height) * scale}px`,
-    width: `${item.width * scale}px`,
+    width: `${width}px`,
     height: `${item.height * scale}px`,
   };
+  const label =
+    item.kind === 'textedit'
+      ? `${describeItem(item)}. Delete puts the original words back.`
+      : `${describeItem(item)}. Arrow keys move it, plus and minus resize it, Delete removes it.`;
 
   return (
     <div
@@ -111,9 +150,10 @@ export function ItemView(props: Props) {
       style={style}
       tabIndex={0}
       role="group"
-      aria-label={`${describeItem(item)}. Arrow keys move it, plus and minus resize it, Delete removes it.`}
+      aria-label={label}
       onPointerDown={(event) => {
-        if ((event.target as HTMLElement).closest('textarea')) return props.onSelect();
+        if ((event.target as HTMLElement).closest('textarea, input')) return props.onSelect();
+        if (item.kind === 'textedit') return props.onSelect();
         begin(event, 'move');
       }}
       onPointerMove={moveTo}
@@ -130,6 +170,22 @@ export function ItemView(props: Props) {
           spellCheck
           autoFocus={props.autoFocus}
           style={{ fontSize: `${item.size * scale}px` }}
+          onChange={(event) => props.onChange({ text: event.currentTarget.value })}
+        />
+      )}
+      {item.kind === 'textedit' && (
+        <input
+          className="item__edit"
+          aria-label={`New words for “${item.original.slice(0, 40)}”`}
+          value={item.text}
+          spellCheck
+          autoFocus={props.autoFocus}
+          style={{
+            font,
+            lineHeight: `${item.height * scale}px`,
+            background: item.background,
+            color: item.ink,
+          }}
           onChange={(event) => props.onChange({ text: event.currentTarget.value })}
         />
       )}
@@ -158,7 +214,7 @@ export function ItemView(props: Props) {
           onPointerUp={() => (drag.current = null)}
         />
       )}
-      {selected && (
+      {selected && item.kind !== 'textedit' && (
         <span
           className="item__resize"
           aria-hidden="true"

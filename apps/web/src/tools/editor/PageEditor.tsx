@@ -1,7 +1,8 @@
-import type { FieldInfo, PdfSummary } from '@inkstay/core';
+import type { FieldInfo, PdfSummary, TextReplacement } from '@inkstay/core';
 import { canUseStandardFont } from '@inkstay/core/text';
 import { useEffect, useRef, useState } from 'react';
 import { renderPage } from '../../pdf/pdfjs';
+import type { EditableRun } from '../../pdf/text';
 import { usePdfDocument } from '../../pdf/usePdfDocument';
 import { bytesOf, getCore } from '../../workers/core-client';
 import { failureMessage } from '../messages';
@@ -18,6 +19,7 @@ export type EditorMode = 'fill' | 'annotate' | 'redact';
 const TOOLS: Record<EditorMode, readonly ItemTool[]> = {
   fill: ['text', 'date', 'check', 'cross', 'signature'],
   annotate: [
+    'edit-text',
     'text',
     'highlight',
     'rectangle',
@@ -32,7 +34,7 @@ const TOOLS: Record<EditorMode, readonly ItemTool[]> = {
 };
 
 /** Tools that stay selected after placing, for ticking many boxes in a row. */
-const REPEATING = new Set<ItemTool>(['check', 'cross', 'redact']);
+const REPEATING = new Set<ItemTool>(['edit-text', 'check', 'cross', 'redact']);
 
 interface Props {
   readonly file: File;
@@ -146,7 +148,7 @@ export function PageEditor({ file, summary, mode }: Props) {
   }
 
   function place(page: number, x: number, y: number) {
-    if (!tool) return;
+    if (!tool || tool === 'edit-text') return; // Lines of text are clicked, not places.
     if (tool === 'signature') {
       if (!signature) return setSigning({ page, x, y });
       placeSignature(signature, { page, x, y });
@@ -172,6 +174,46 @@ export function PageEditor({ file, summary, mode }: Props) {
       add({ ...fit(page, x, y, 140, 24), kind: tool });
     }
     if (!REPEATING.has(tool)) setTool(null);
+  }
+
+  /** Start changing a line of text, or go back to the change already under way. */
+  function editRun(page: number, run: EditableRun, colours: { background: string; ink: string }) {
+    const existing = items.find(
+      (i) =>
+        i.kind === 'textedit' &&
+        i.page === page &&
+        i.original === run.text &&
+        Math.abs(i.baseline - run.baseline) < 0.5,
+    );
+    if (existing) {
+      setSelectedId(existing.id);
+      setFocusId(existing.id);
+      return;
+    }
+    const id = nextId.current++;
+    // From a little below the baseline (descenders) to above the tallest letters.
+    const below = run.size * 0.25;
+    const item: EditorItem = {
+      id,
+      kind: 'textedit',
+      page,
+      x: run.x - 1,
+      y: run.baseline - below,
+      width: run.width + 2,
+      height: run.size * 1.15,
+      baseline: run.baseline,
+      size: run.size,
+      original: run.text,
+      text: run.text,
+      family: run.family,
+      bold: run.bold,
+      italic: run.italic,
+      ...colours,
+    };
+    setItems((all) => [...all, item]);
+    setSelectedId(id);
+    setFocusId(id);
+    setAnnouncement(`Editing “${run.text.slice(0, 40)}” on page ${page + 1}. Type the new words.`);
   }
 
   function placeSignature(
@@ -352,8 +394,26 @@ export function PageEditor({ file, summary, mode }: Props) {
 
   async function save(): Promise<RunOutcome> {
     if (mode === 'redact') return saveRedacted();
+    const textEdits: TextReplacement[] = items.flatMap((item) =>
+      item.kind === 'textedit' && item.text !== item.original
+        ? [
+            {
+              page: item.page,
+              x: item.x,
+              y: item.y,
+              width: item.width,
+              height: item.height,
+              baseline: item.baseline,
+              size: item.size,
+              original: item.original,
+              text: item.text.trim(),
+            },
+          ]
+        : [],
+    );
     const prepared = await Promise.all(
       items
+        .filter((item) => item.kind !== 'textedit')
         .filter((item) => item.kind !== 'text' || item.text.trim() !== '')
         .map(async (item) => {
           if (item.kind === 'text' && !canUseStandardFont(item.text)) {
@@ -374,23 +434,39 @@ export function PageEditor({ file, summary, mode }: Props) {
         }),
     );
     const drawable = prepared.filter((item): item is NonNullable<typeof item> => item !== null);
-    const result = await getCore().applyEdits(await bytesOf(file), {
+    const result = await getCore().editPdf(await bytesOf(file), {
       fields: values,
       items: drawable,
+      textEdits,
       flatten,
     });
     if (!result.ok) return { ok: false, message: failureMessage(result) };
+    const output = pdfOutput(
+      result.bytes,
+      outputName(file, mode === 'fill' ? 'signed' : 'edited'),
+      summary.pageCount,
+    );
+    const notes = [];
+    const { covered, whiteoutsOverText } = result.text;
+    if (covered > 0) {
+      notes.push(
+        `${covered} edited line${covered === 1 ? '' : 's'} couldn’t be taken out, so ${covered === 1 ? 'it was' : 'they were'} covered in white: the old words are still in the file underneath. Use Redact if they must go.`,
+      );
+    }
+    if (whiteoutsOverText > 0) {
+      notes.push(
+        `${whiteoutsOverText} white-out${whiteoutsOverText === 1 ? ' covers' : 's cover'} words that couldn’t be taken out; they’re still in the file underneath.`,
+      );
+    }
     return {
       ok: true,
-      output: pdfOutput(
-        result.bytes,
-        outputName(file, mode === 'fill' ? 'signed' : 'edited'),
-        summary.pageCount,
-      ),
+      output: notes.length ? { ...output, detail: `${output.detail}. ${notes.join(' ')}` } : output,
     };
   }
 
-  const changed = items.length > 0 || Object.keys(values).length > 0;
+  const changed =
+    items.some((i) => i.kind !== 'textedit' || i.text !== i.original) ||
+    Object.keys(values).length > 0;
   const fillable = fields.filter((f) => f.kind !== 'other' && !f.readOnly).length;
 
   return (
@@ -433,14 +509,16 @@ export function PageEditor({ file, summary, mode }: Props) {
             />
           </div>
           <p className="options__note">
-            {tool
-              ? `Click on a page to place the ${TOOL_LABELS[tool].toLowerCase()}, or use “Place” above a page. Press the button again to stop.`
-              : fillable > 0
-                ? `This PDF has ${fillable} form field${fillable === 1 ? '' : 's'}: type straight into them. Use the buttons above to add anything else.`
-                : 'Choose what to add, then click where it should go. Drag items to move them; select one and use the arrow keys for fine moves.'}
+            {tool === 'edit-text'
+              ? 'Click a line of text to change it, or clear it to delete it. The old words are taken out of the file, and the new ones drawn in their place in a matching font. Lines don’t rewrap, so longer text can run into what’s next to it. Scanned pages are pictures, with no text to click.'
+              : tool
+                ? `Click on a page to place the ${TOOL_LABELS[tool].toLowerCase()}, or use “Place” above a page. Press the button again to stop.`
+                : fillable > 0
+                  ? `This PDF has ${fillable} form field${fillable === 1 ? '' : 's'}: type straight into them. Use the buttons above to add anything else.`
+                  : 'Choose what to add, then click where it should go. Drag items to move them; select one and use the arrow keys for fine moves.'}
             {mode === 'annotate' &&
               tool === 'whiteout' &&
-              ' White-out covers what’s underneath; the covered text is still in the file. Use Redact to remove it.'}
+              ' White-out takes out the words underneath and covers the rest. Pictures under it stay in the file; use Redact to remove those too.'}
           </p>
 
           {mode === 'redact' && (
@@ -532,6 +610,7 @@ export function PageEditor({ file, summary, mode }: Props) {
                   : setSigning({ page: p, ...rect })
               }
               onPlace={place}
+              onEditRun={editRun}
               onSelect={setSelectedId}
               onChangeItem={(id, change) =>
                 setItems((all) =>

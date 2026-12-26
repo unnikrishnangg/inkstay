@@ -27,6 +27,7 @@ export {
   PDFString,
   PDFTextField,
   StandardFonts,
+  StandardFontEmbedder,
   TextRenderingMode,
   beginText,
   endText,
