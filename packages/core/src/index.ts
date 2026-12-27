@@ -120,3 +120,4 @@ export {
 export { buildDocx, type DocxBlock, type DocxOptions } from './docx';
 export { picturesToPdf, type PagePicture } from './images';
 export { parseSize, formatSize } from './sizes';
+export { removeActiveContent, savePdf } from './clean';

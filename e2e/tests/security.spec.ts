@@ -1,7 +1,13 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { formWithField, type FilePayload } from '../support/pdfs';
+import {
+  formWithField,
+  slowToCompress,
+  unpacked,
+  withScripts,
+  type FilePayload,
+} from '../support/pdfs';
 
 async function openTool(page: Page, name: string, hash: string) {
   await page.goto(`/#/${hash}`);
@@ -71,4 +77,36 @@ test('repair recovers the pages of a file that was cut off', async ({ page }) =>
   const fixed = await PDFDocument.load(repaired.bytes);
   expect(fixed.getPages().map((p) => p.getWidth())).toEqual([201, 202]);
   await expect(page.getByRole('status')).toContainText('2 pages recovered');
+});
+
+test('a saved file carries no scripts for the next PDF reader to run', async ({ page }) => {
+  await openTool(page, 'Rotate pages', 'rotate');
+  await page.getByLabel('Choose a PDF').setInputFiles([await withScripts()]);
+  await expect(page.getByRole('button', { name: 'Rotate pages' })).toBeEnabled();
+  const saved = await download(page, 'Rotate pages');
+  const text = await unpacked(saved.bytes);
+  expect(await unpacked((await withScripts()).buffer)).toContain('clickedScript');
+  expect(text).not.toContain('openedScript');
+  expect(text).not.toContain('clickedScript');
+  expect(text).not.toMatch(/\/JavaScript/);
+  // The ordinary web link stays.
+  expect(text).toContain('https://example.com/');
+});
+
+test('Stop ends work on a file that takes too long, and the next run starts fresh', async ({
+  page,
+}) => {
+  await openTool(page, 'Compress', 'compress');
+  await page.getByLabel('Choose a PDF').setInputFiles([await slowToCompress()]);
+  await page.getByRole('button', { name: 'Compress PDF' }).click();
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByRole('status')).toContainText('Stopped. Nothing was saved.');
+  await expect(page.getByRole('button', { name: 'Stop' })).toHaveCount(0);
+
+  // The engine starts again for the next file.
+  await openTool(page, 'Rotate pages', 'rotate');
+  await page.getByLabel('Choose a PDF').setInputFiles([await formWithField('after.pdf', 'a', 'b')]);
+  await expect(page.getByRole('button', { name: 'Rotate pages' })).toBeEnabled();
+  const saved = await download(page, 'Rotate pages');
+  expect(saved.name).toBe('after-rotated.pdf');
 });

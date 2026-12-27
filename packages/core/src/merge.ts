@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { loadForEditing } from './load';
 import { FieldRegistry } from './fields';
@@ -29,5 +30,5 @@ export async function mergePdfs(files: readonly Uint8Array[]): Promise<Uint8Arra
   }
 
   fields.attach();
-  return merged.save();
+  return savePdf(merged);
 }

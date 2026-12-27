@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { rotationOf } from './geometry';
 import { loadForEditing } from './load';
@@ -48,7 +49,7 @@ export async function resizePages(bytes: Uint8Array, paper: PaperSize): Promise<
       page.node.delete(PDFName.of(key));
     }
   }
-  return doc.save();
+  return savePdf(doc);
 }
 
 type Matrix = readonly [number, number, number, number, number, number];
@@ -143,7 +144,7 @@ export async function pagesPerSheet(bytes: Uint8Array, layout: SheetLayout): Pro
       placeInCell(sheet, embedded, col * cellW, grid.height - (row + 1) * cellH, cellW, cellH);
     }
   }
-  return target.save();
+  return savePdf(target);
 }
 
 /**
@@ -169,7 +170,7 @@ export async function makeBooklet(
     if (l) placeInCell(sheet, l, 0, 0, half, height, 'right');
     if (r) placeInCell(sheet, r, half, 0, half, height, 'left');
   }
-  return target.save();
+  return savePdf(target);
 }
 
 /**

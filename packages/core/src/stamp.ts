@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { displayFrame } from './geometry';
 import { loadForEditing } from './load';
@@ -84,7 +85,7 @@ export async function addWatermark(
       color: rgb(0.45, 0.47, 0.52),
     });
   }
-  return doc.save();
+  return savePdf(doc);
 }
 
 export type NumberPosition =
@@ -144,5 +145,5 @@ export async function addPageNumbers(
     const cy = vertical === 'top' ? frame.height - edge : edge;
     drawCentred(page, text, font, size, cx, cy, 0, { opacity: 1, color: rgb(0.1, 0.1, 0.12) });
   });
-  return doc.save();
+  return savePdf(doc);
 }

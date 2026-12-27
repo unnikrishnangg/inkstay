@@ -1,3 +1,4 @@
+import { removeActiveContent } from './clean';
 import { ToolError } from './errors';
 import { looksLikePdf } from './inspect';
 import { loadForEditing } from './load';
@@ -92,7 +93,10 @@ export async function protectPdf(
   if (options.password.length < 4) {
     throw new ToolError('weak-password', 'Use a password of at least 4 characters.');
   }
-  await loadForEditing(bytes); // Rejects damaged files and files that are already protected.
+  // Rejects damaged files and files that are already protected.
+  const doc = await loadForEditing(bytes);
+  // Scripts would survive encryption; take them out first (docs/adr/0013).
+  const input = removeActiveContent(doc) > 0 ? await doc.save() : bytes;
   const restrictions = [
     `--print=${options.allowPrinting ? 'full' : 'none'}`,
     `--extract=${options.allowCopying ? 'y' : 'n'}`,
@@ -111,7 +115,7 @@ export async function protectPdf(
       '--',
       OUT,
     ],
-    bytes,
+    input,
   );
   return finished(run, 'unexpected-qpdf');
 }
@@ -136,7 +140,11 @@ export async function unlockPdf(
     }
     throw new ToolError('not-encrypted', 'This PDF isn’t password-protected.');
   }
-  return finished(run, 'unexpected-qpdf');
+  const unlocked = finished(run, 'unexpected-qpdf');
+  // Scripts were hidden by the encryption until now; take them out (docs/adr/0013). A file
+  // pdf-lib can't read is returned as qpdf wrote it.
+  const doc = await PDFDocument.load(unlocked, { updateMetadata: false }).catch(() => undefined);
+  return doc && removeActiveContent(doc) > 0 ? doc.save() : unlocked;
 }
 
 function finished(run: QpdfRun, context: string): Uint8Array {

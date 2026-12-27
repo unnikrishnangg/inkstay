@@ -257,6 +257,36 @@ describe('editing existing text', () => {
     expect(shows(content)).toContain(hex('Plain'));
   });
 
+  it('finishes on a file whose blocks draw each other a hundred million times', async () => {
+    const doc = await PDFDocument.load(await onePage([['Bomb', 300]]));
+    const page = doc.getPage(0);
+    const { context } = doc;
+    // Form i draws form i+1 ten times, eight levels deep: 10^8 draws if all were followed.
+    let next: ReturnType<typeof context.register> | undefined;
+    for (let level = 7; level >= 0; level--) {
+      const body = next ? '/F Do '.repeat(10) : 'BT /F1 12 Tf 50 300 Td (Bomb) Tj ET';
+      const form = context.flateStream(body, {
+        Type: 'XObject',
+        Subtype: 'Form',
+        BBox: [0, 0, 400, 400],
+        Resources: next ? { XObject: { F: next } } : {},
+      });
+      next = context.register(form);
+    }
+    page.node.setXObject(PDFName.of('F'), next as never);
+    page.node.set(PDFName.of('Contents'), context.register(context.flateStream('/F Do')));
+
+    const started = Date.now();
+    const result = await editPdf(await doc.save(), {
+      fields: {},
+      items: [],
+      textEdits: [around(300, 'Bomb', 'Safe')],
+      flatten: false,
+    });
+    expect(Date.now() - started).toBeLessThan(5000);
+    expect(result.text.replaced + result.text.covered).toBe(1);
+  });
+
   it('refuses new words the built-in fonts can’t draw, rather than dropping them', async () => {
     const bytes = await onePage([['Name', 300]]);
     await expect(

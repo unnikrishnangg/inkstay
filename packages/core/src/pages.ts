@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { copyPagesToNewDocument } from './copy';
 import { ToolError } from './errors';
 import { marginsOnPage, rotationOf } from './geometry';
@@ -18,7 +19,7 @@ export async function extractPages(
   const source = await loadForEditing(bytes);
   const unique = [...new Set(pages)];
   checkPages(unique, source.getPageCount());
-  return (await copyPagesToNewDocument(source, unique)).save();
+  return savePdf(await copyPagesToNewDocument(source, unique));
 }
 
 /** One new PDF per group of pages. */
@@ -31,7 +32,7 @@ export async function splitPdf(
   for (const group of groups) checkPages(group, source.getPageCount());
   const parts: Uint8Array[] = [];
   for (const group of groups) {
-    parts.push(await (await copyPagesToNewDocument(source, [...new Set(group)])).save());
+    parts.push(await savePdf(await copyPagesToNewDocument(source, [...new Set(group)])));
   }
   return parts;
 }
@@ -49,7 +50,7 @@ export async function deletePages(
   if (kept.length === 0) {
     throw new ToolError('no-pages-left', 'A PDF needs at least one page. Keep at least one.');
   }
-  return (await copyPagesToNewDocument(source, kept)).save();
+  return savePdf(await copyPagesToNewDocument(source, kept));
 }
 
 /** The PDF with its pages in a new order: `order` lists every page index exactly once. */
@@ -66,7 +67,7 @@ export async function reorderPages(
   if (!isPermutation) {
     throw new ToolError('invalid-range', 'The new order must include every page once.');
   }
-  return (await copyPagesToNewDocument(source, order)).save();
+  return savePdf(await copyPagesToNewDocument(source, order));
 }
 
 export type QuarterTurn = 90 | 180 | 270;
@@ -86,7 +87,7 @@ export async function rotatePages(
     const page = doc.getPage(index);
     page.setRotation(degrees((rotationOf(page) + by) % 360));
   }
-  return doc.save();
+  return savePdf(doc);
 }
 
 export interface Margins {
@@ -125,7 +126,7 @@ export async function cropPages(
     }
     page.setCropBox(box.x + m.left, box.y + m.bottom, width, height);
   }
-  return doc.save();
+  return savePdf(doc);
 }
 
 export interface SizeSplit {
@@ -149,7 +150,7 @@ export async function splitBySize(bytes: Uint8Array, maxBytes: number): Promise<
   const source = await loadForEditing(bytes);
   const count = source.getPageCount();
   const save = async (from: number, to: number) =>
-    (await copyPagesToNewDocument(source, range(from, to))).save();
+    savePdf(await copyPagesToNewDocument(source, range(from, to)));
 
   const alone: number[] = [];
   for (let i = 0; i < count; i++) alone.push((await save(i, i)).length);

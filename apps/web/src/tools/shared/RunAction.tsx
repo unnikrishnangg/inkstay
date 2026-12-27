@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { downloadBytes } from '../../download';
 import { useRoute } from '../../router';
+import { stopWork, WorkStopped } from '../../workers/core-client';
 import { ResultCard, type Output } from './ResultCard';
 
 export type { Output } from './ResultCard';
@@ -33,6 +34,8 @@ export function RunAction({ label, workingLabel, blocked, run }: Props) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const noteId = useId();
   const outcome = useRef<HTMLDivElement>(null);
+  /** Counts runs, so a run that was stopped can't report back after a newer one started. */
+  const attempt = useRef(0);
 
   // The result can land below the fold of a long panel: bring it into view.
   useEffect(() => {
@@ -44,20 +47,37 @@ export function RunAction({ label, workingLabel, blocked, run }: Props) {
   const toolId = route.page === 'tool' ? route.toolId : '';
 
   async function start() {
+    const mine = ++attempt.current;
     setStatus({ kind: 'working' });
     try {
       const outcome = await run();
+      if (mine !== attempt.current) return; // Stopped meanwhile.
       if (!outcome.ok) return setStatus({ kind: 'failed', message: outcome.message });
       const { output } = outcome;
       downloadBytes(output.bytes, output.name, output.type);
       setStatus({ kind: 'done', output });
     } catch (error) {
+      if (mine !== attempt.current) return;
+      if (error instanceof WorkStopped && error.reason === 'crashed') {
+        return setStatus({
+          kind: 'failed',
+          message:
+            'This file was too much for the PDF engine, which stopped. It may be damaged or built to break PDF tools: try Repair first.',
+        });
+      }
       console.error(error);
       setStatus({
         kind: 'failed',
         message: 'Something went wrong. Try again, and if it keeps happening, report it on GitHub.',
       });
     }
+  }
+
+  /** For a file that never finishes: end the work, and keep nothing from it. */
+  function stop() {
+    attempt.current++;
+    stopWork();
+    setStatus({ kind: 'failed', message: 'Stopped. Nothing was saved.' });
   }
 
   return (
@@ -73,6 +93,11 @@ export function RunAction({ label, workingLabel, blocked, run }: Props) {
           {status.kind === 'working' && <span className="spinner" aria-hidden="true" />}
           {status.kind === 'working' ? workingLabel : label}
         </button>
+        {status.kind === 'working' && (
+          <button type="button" className="quiet-button" onClick={stop}>
+            Stop
+          </button>
+        )}
         {blocked && (
           <p className="run__note" id={noteId}>
             {blocked}

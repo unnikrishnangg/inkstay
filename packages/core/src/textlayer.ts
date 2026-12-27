@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { displayFrame } from './geometry';
 import { loadForEditing } from './load';
@@ -110,7 +111,7 @@ export async function addTextLayer(
     page.pushOperators(...operators);
   }
 
-  return { bytes: await doc.save(), words, skipped };
+  return { bytes: await savePdf(doc), words, skipped };
 }
 
 /**

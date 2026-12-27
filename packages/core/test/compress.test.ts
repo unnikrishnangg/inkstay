@@ -15,7 +15,7 @@ async function pdfWithImage(
   extra: Record<string, unknown> = {},
 ) {
   const doc = await PDFDocument.create();
-  doc.addPage();
+  const page = doc.addPage();
   const ref = doc.context.register(
     doc.context.flateStream(noise(200 * 200 * components), {
       Type: 'XObject',
@@ -27,6 +27,8 @@ async function pdfWithImage(
       ...extra,
     }),
   );
+  // Only images a page uses are kept when the file is saved.
+  page.node.setXObject(PDFName.of('Im0'), ref);
   return { bytes: await doc.save(), ref };
 }
 

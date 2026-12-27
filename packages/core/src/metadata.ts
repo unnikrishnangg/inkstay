@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { loadForEditing } from './load';
 import { PDFDict, PDFName } from './pdf-lib';
 
@@ -44,5 +45,5 @@ export async function writeProperties(
   set('Keywords', properties.keywords, (v) => doc.setKeywords([v]));
   set('Creator', properties.creator, (v) => doc.setCreator(v));
   set('Producer', properties.producer, (v) => doc.setProducer(v));
-  return doc.save();
+  return savePdf(doc);
 }

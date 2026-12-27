@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import type { ImageCodec } from './compress';
 import { pdfNumber, rewriteContent, type Operand, type Operation } from './contentstream';
 import {
@@ -106,7 +107,7 @@ export async function greyscalePdf(bytes: Uint8Array, codec: ImageCodec): Promis
     context.assign(ref, converted);
   }
 
-  return { bytes: await doc.save({ useObjectStreams: true }), imagesKept };
+  return { bytes: await savePdf(doc, { useObjectStreams: true }), imagesKept };
 }
 
 /** Follow a resource dictionary into its forms, patterns and gradients. */

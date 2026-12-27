@@ -86,6 +86,7 @@ describe('greyscalePdf', () => {
         BitsPerComponent: 8,
       }),
     );
+    doc.getPage(0).node.setXObject(PDFName.of('Im0'), ref);
     const result = await greyscalePdf(await doc.save(), noCodec);
     const out = await PDFDocument.load(result.bytes);
     const image = out.context.lookup(ref);

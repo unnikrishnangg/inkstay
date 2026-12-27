@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { loadForEditing } from './load';
 import { PDFDict, PDFName, type PDFDocument } from './pdf-lib';
@@ -66,7 +67,7 @@ export async function redactPages(
   if (options.removeHiddenInformation) removeHiddenInformation(doc);
 
   dropUnusedObjects(doc);
-  return doc.save();
+  return savePdf(doc);
 }
 
 function removeHiddenInformation(doc: PDFDocument): void {

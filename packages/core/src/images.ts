@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { degrees, PDFDocument, type PDFPage } from './pdf-lib';
 
@@ -77,7 +78,7 @@ export async function imagesToPdf(
     });
     if (turn !== 0) page.setRotation(degrees(turn));
   }
-  return doc.save();
+  return savePdf(doc);
 }
 
 /**
@@ -166,5 +167,5 @@ export async function picturesToPdf(pictures: readonly PagePicture[]): Promise<U
       .addPage([picture.width, picture.height])
       .drawImage(embedded, { x: 0, y: 0, width: picture.width, height: picture.height });
   }
-  return doc.save();
+  return savePdf(doc);
 }

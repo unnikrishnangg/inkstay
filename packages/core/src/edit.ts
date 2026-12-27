@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { displayFrame } from './geometry';
 import { loadForEditing } from './load';
@@ -244,13 +245,13 @@ export async function editPdf(bytes: Uint8Array, request: EditRequest): Promise<
       );
     }
     doc.getForm().flatten();
-    return { bytes: await doc.save(), text };
+    return { bytes: await savePdf(doc), text };
   }
   if (needsViewerAppearances) {
     doc.getForm().acroForm.dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
-    return { bytes: await doc.save({ updateFieldAppearances: false }), text };
+    return { bytes: await savePdf(doc, { updateFieldAppearances: false }), text };
   }
-  return { bytes: await doc.save(), text };
+  return { bytes: await savePdf(doc), text };
 }
 
 async function drawItem(

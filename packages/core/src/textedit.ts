@@ -459,9 +459,17 @@ interface Run {
   readonly regions: readonly Region[];
   readonly fonts: Map<unknown, FontInfo>;
   readonly visiting: Set<unknown>;
+  /** How many more forms this page may draw; see MAX_FORMS. */
+  forms: number;
 }
 
 const MAX_DEPTH = 8;
+/**
+ * A form can draw other forms many times over, so a small crafted file could ask for billions
+ * of draws and never finish. Past this many on one page the rest aren't followed: their words
+ * are covered instead of taken out, and the save says so.
+ */
+const MAX_FORMS = 2000;
 
 function copyState(gs: GraphicsState): GraphicsState {
   return { ...gs };
@@ -608,12 +616,13 @@ function follow(
     operands.map((o) => (o.kind === 'number' ? o.value : 0));
 
   const drawForm = (name: string): string | undefined => {
-    if (depth >= MAX_DEPTH) return undefined;
+    if (depth >= MAX_DEPTH || run.forms <= 0) return undefined;
     const ref = resource('XObject', name);
     const form = lookup(ref);
     if (!(form instanceof PDFRawStream) || isImage(form, lookup)) return undefined;
     if (lookup(form.dict.get(PDFName.of('Subtype'))) !== PDFName.of('Form')) return undefined;
     if (run.visiting.has(form)) return undefined;
+    run.forms--;
     const matrix = lookup(form.dict.get(PDFName.of('Matrix')));
     const m =
       matrix instanceof PDFArray && matrix.size() === 6
@@ -944,7 +953,14 @@ export async function editExistingText(
     };
     const original = pageContent(page, lookup);
     const rewritten = follow(
-      { doc, lookup, regions: [...editRegions, ...whiteoutRegions], fonts, visiting: new Set() },
+      {
+        doc,
+        lookup,
+        regions: [...editRegions, ...whiteoutRegions],
+        fonts,
+        visiting: new Set(),
+        forms: MAX_FORMS,
+      },
       original,
       resources,
       start,

@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { looksLikePdf } from './inspect';
 import {
@@ -75,7 +76,7 @@ export async function repairPdf(bytes: Uint8Array): Promise<RepairResult> {
 
   let saved: Uint8Array;
   try {
-    saved = await doc.save({ useObjectStreams: false });
+    saved = await savePdf(doc, { useObjectStreams: false });
     const check = await PDFDocument.load(saved, { updateMetadata: false });
     return { bytes: saved, pages: check.getPageCount() };
   } catch (cause) {

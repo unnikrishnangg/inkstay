@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { ToolError } from './errors';
 import { loadForEditing } from './load';
 import { PDFDropdown, PDFOptionList, PDFTextField } from './pdf-lib';
@@ -33,5 +34,5 @@ export async function flattenForm(bytes: Uint8Array): Promise<Uint8Array> {
     }
   }
   form.flatten();
-  return doc.save();
+  return savePdf(doc);
 }

@@ -1,3 +1,4 @@
+import { savePdf } from './clean';
 import { lookupIn, readImage } from './imagedata';
 import { loadForEditing } from './load';
 import { PDFName, PDFRawStream, PDFRef } from './pdf-lib';
@@ -148,7 +149,7 @@ export async function compressPdf(
     imagesChanged += 1;
   }
 
-  const packed = await doc.save({ useObjectStreams: true });
+  const packed = await savePdf(doc, { useObjectStreams: true });
   // Never hand back a bigger file than the user gave us.
   return packed.length < bytes.length
     ? { bytes: packed, imagesChanged }
