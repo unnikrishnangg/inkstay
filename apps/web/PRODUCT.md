@@ -42,7 +42,8 @@ continue with another tool on the same file. Works offline once loaded.
 - React 19 + Vite, plain CSS with design tokens in `src/styles/tokens.css`. Hash routing.
 - No accounts, no storage of files; saved signatures live in IndexedDB on the device.
 - Known limits: watermarks and page numbers use Latin text only. Edit text changes one line at a
-  time and doesn't rewrap.
+  time and doesn't rewrap. Saved files lose PDF scripts, so forms lose auto-calculated totals
+  and submit buttons (docs/adr/0013).
 
 ## Brand Commitments
 

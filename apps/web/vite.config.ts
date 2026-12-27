@@ -17,6 +17,10 @@ export const CONTENT_SECURITY_POLICY = [
   "frame-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
+  // Only the page needs these (src/trusted-types.ts). They live in this <meta> policy, which
+  // doesn't reach workers, because the OCR engine's worker loads its code in a way they'd block.
+  "require-trusted-types-for 'script'",
+  'trusted-types default',
 ].join('; ');
 
 /**
@@ -46,6 +50,10 @@ export const SECURITY_HEADERS: Record<string, string> = {
   // Scan to PDF uses the camera on this site only; nothing else is ever needed.
   'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
+  // Other sites can't load this site's files into their pages.
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  // HTTPS only, for a year. (.pages.dev already gets this from browsers; a custom domain doesn't.)
+  'Strict-Transport-Security': 'max-age=31536000',
 };
 
 /** Writes `_headers` for Cloudflare Pages (and any host that reads that format). */

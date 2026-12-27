@@ -1,3 +1,4 @@
+import './trusted-types';
 import '@fontsource-variable/public-sans';
 import '@fontsource/mrs-saint-delafield';
 import './styles/tokens.css';

@@ -24,6 +24,10 @@ your tax form, lease or medical paperwork to, because there's no server at all.
 - **Enforced, not just promised.** The site sends a Content-Security-Policy that stops the page
   and its workers from contacting any server other than the one it was loaded from
   ([why and how](docs/adr/0010-hosting-on-cloudflare-pages.md)).
+- **Scripts don't come along.** Every PDF Inkstay saves has its JavaScript and other
+  auto-run actions taken out, so a file from a stranger can't run anything in the next reader
+  that opens it ([details](docs/adr/0013-hostile-files.md)). Links, bookmarks, attachments and
+  form values stay.
 - **Check it yourself.** Open DevTools → Network, drop a PDF, and watch: nothing leaves.
 - **Tested on every change.** Automated browser tests fail the build if the app makes a request
   to another site, sends file contents anywhere, or breaks its own security policy

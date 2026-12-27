@@ -7,6 +7,7 @@ security issue, including:
 - a way for page content, a dependency or a crafted PDF to send data to another origin
 - a crafted PDF that runs script in the app, or reads data the user didn't open in it
 - stored profiles or signatures leaking across origins
+- a script, launch or other auto-run action surviving into a file Inkstay saved
 
 ## Reporting a vulnerability
 
