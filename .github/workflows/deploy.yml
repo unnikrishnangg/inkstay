@@ -2,6 +2,10 @@ name: Deploy to Cloudflare Pages
 
 # Deploys main to https://inkstay.pages.dev, but only after CI (including the privacy and
 # accessibility browser tests) has passed for that exact commit.
+#
+# workflow_run's branch filter matches by name only, so a pull request from a fork's own
+# "main" branch would match it too. The job therefore also requires that CI ran for a push
+# to this repository: code from a pull request never runs with the hosting credentials.
 on:
   workflow_run:
     workflows: [CI]
@@ -18,7 +22,12 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -29,13 +38,14 @@ jobs:
       - name: Skip without credentials
         if: env.HAS_TOKEN != 'true'
         run: echo '::notice::Deploy skipped, hosting credentials are not configured.'
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.HAS_TOKEN == 'true'
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - uses: pnpm/action-setup@v6
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: env.HAS_TOKEN == 'true'
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.HAS_TOKEN == 'true'
         with:
           node-version-file: .nvmrc
@@ -47,7 +57,7 @@ jobs:
         run: pnpm --filter @inkstay/web build
       - name: Deploy
         if: env.HAS_TOKEN == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
