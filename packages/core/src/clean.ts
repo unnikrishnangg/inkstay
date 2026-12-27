@@ -7,6 +7,7 @@ import {
   type PDFDocument,
   type PDFObject,
 } from './pdf-lib';
+import { deleteUnreachable } from './prune';
 
 /**
  * Actions a PDF reader would carry out on the reader's computer: run a script, start a program,
@@ -109,43 +110,11 @@ export function removeActiveContent(doc: PDFDocument): number {
     }
   }
 
-  dropUnreachable(doc);
+  // Delete the objects nothing points to any more, so what was taken out isn't left in the
+  // saved bytes: the scripts removed here, and the XFA data pdf-lib unlinks (but keeps)
+  // whenever a form is read.
+  deleteUnreachable(doc);
   return removed;
-}
-
-/**
- * Delete the objects nothing in the document points to any more, so what was taken out isn't
- * left in the saved bytes. That includes scripts removed here, and the XFA data pdf-lib unlinks
- * (but keeps) whenever a form is read.
- */
-function dropUnreachable(doc: PDFDocument): void {
-  const context = doc.context;
-  const reached = new Set<string>();
-  const queue: PDFObject[] = [];
-  const visit = (object: PDFObject | undefined) => {
-    if (object instanceof PDFRef) {
-      const key = object.toString();
-      if (reached.has(key)) return;
-      reached.add(key);
-      const target = context.lookup(object);
-      if (target) queue.push(target);
-    } else if (object) {
-      queue.push(object);
-    }
-  };
-  const { Root, Info, Encrypt } = context.trailerInfo;
-  visit(Root);
-  visit(Info);
-  visit(Encrypt);
-  while (queue.length > 0) {
-    const object = queue.pop();
-    const dict = object instanceof PDFStream ? object.dict : object;
-    if (dict instanceof PDFDict) for (const [, value] of dict.entries()) visit(value);
-    else if (dict instanceof PDFArray) for (const value of dict.asArray()) visit(value);
-  }
-  for (const [ref] of context.enumerateIndirectObjects()) {
-    if (!reached.has(ref.toString())) context.delete(ref);
-  }
 }
 
 type SaveOptions = Parameters<PDFDocument['save']>[0];

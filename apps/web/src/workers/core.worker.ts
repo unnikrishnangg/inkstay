@@ -374,13 +374,15 @@ const api = {
   async compressToSize(buffer: ArrayBuffer, target: number): Promise<SizedCompressResult> {
     try {
       const original = bytes(buffer);
-      let smallest: Uint8Array = original;
+      // compressPdf returns the original only when it is clean and couldn't be made smaller,
+      // so the smallest result is always safe to hand back (docs/adr/0013).
+      let smallest: Uint8Array | undefined;
       for (const settings of SIZE_LADDER) {
         const result = await compressPdf(original, settings, browserCodec);
-        if (result.bytes.length < smallest.length) smallest = result.bytes;
+        if (!smallest || result.bytes.length < smallest.length) smallest = result.bytes;
         if (smallest.length <= target) break;
       }
-      const out = smallest === original ? original.slice() : smallest;
+      const out = !smallest || smallest === original ? original.slice() : smallest;
       return transfer({ ok: true, bytes: out, reached: out.length <= target }, [out.buffer]);
     } catch (error) {
       return failure(error);

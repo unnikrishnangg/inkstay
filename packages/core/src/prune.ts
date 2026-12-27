@@ -124,7 +124,7 @@ function dropEmptyFields(doc: PDFDocument): void {
 }
 
 /** Delete every object that nothing reachable from the document's trailer refers to. */
-function deleteUnreachable(doc: PDFDocument): void {
+export function deleteUnreachable(doc: PDFDocument): void {
   const context = doc.context;
   const reached = new Set<string>();
   const queue: PDFObject[] = [];

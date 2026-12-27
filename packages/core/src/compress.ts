@@ -1,4 +1,4 @@
-import { savePdf } from './clean';
+import { removeActiveContent, savePdf } from './clean';
 import { lookupIn, readImage } from './imagedata';
 import { loadForEditing } from './load';
 import { PDFName, PDFRawStream, PDFRef } from './pdf-lib';
@@ -149,9 +149,11 @@ export async function compressPdf(
     imagesChanged += 1;
   }
 
+  const removed = removeActiveContent(doc);
   const packed = await savePdf(doc, { useObjectStreams: true });
-  // Never hand back a bigger file than the user gave us.
-  return packed.length < bytes.length
+  // Never hand back a bigger file than the user gave us, unless the original still holds
+  // scripts: those must not go back out (docs/adr/0013), even for a few bytes saved.
+  return packed.length < bytes.length || removed > 0
     ? { bytes: packed, imagesChanged }
     : { bytes, imagesChanged: 0 };
 }

@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   createQpdf,
+  compressPdf,
   extractPages,
   mergePdfs,
   protectPdf,
@@ -213,6 +214,18 @@ describe('active content is removed from every saved file', () => {
     );
     expect(run.output).toBeDefined();
     await expectClean(await unlockPdf(qpdf, run.output ?? new Uint8Array(), 'pw'));
+  });
+
+  it('applies to Compress even when the file can’t be made smaller', async () => {
+    // A file packed tighter than pdf-lib packs, as optimisers write them.
+    const run = await qpdf(
+      ['/in.pdf', '--object-streams=generate', '--compression-level=9', '/out.pdf'],
+      await hostilePdf(),
+    );
+    const tight = run.output ?? new Uint8Array();
+    const result = await compressPdf(tight, 'recommended', () => Promise.resolve(null));
+    expect(result.bytes).not.toBe(tight);
+    await expectClean(result.bytes);
   });
 
   it('removes a script chained from a list of actions, keeping the rest of the list', async () => {
