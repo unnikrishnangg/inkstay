@@ -39,24 +39,32 @@ export function PageThumb({ doc, pageNumber, width, rotation = 0 }: Props) {
     const element = canvas.current;
     if (!visible || !element) return;
     let current = true;
+    const drawing = new AbortController();
     void (async () => {
       try {
         const page = await doc.getPage(pageNumber);
         if (!current) return;
         // Draw off-screen first: a canvas can't take a second render while one is running.
         const scratch = document.createElement('canvas');
-        await renderPage(page, scratch, { cssWidth: width }, rotation);
-        if (!current) return;
-        element.width = scratch.width;
-        element.height = scratch.height;
-        element.getContext('2d')?.drawImage(scratch, 0, 0);
-        setDrawn(true);
+        try {
+          await renderPage(page, scratch, { cssWidth: width }, rotation, drawing.signal);
+          if (!current) return;
+          element.width = scratch.width;
+          element.height = scratch.height;
+          element.getContext('2d')?.drawImage(scratch, 0, 0);
+          setDrawn(true);
+        } finally {
+          scratch.width = 0;
+          // A thumbnail is small; what PDF.js keeps to draw it (decoded images) isn't.
+          page.cleanup();
+        }
       } catch {
         // A page that fails to draw stays blank; the tool still works on it.
       }
     })();
     return () => {
       current = false;
+      drawing.abort();
     };
   }, [doc, pageNumber, width, rotation, visible]);
 

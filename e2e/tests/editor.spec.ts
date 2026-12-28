@@ -131,3 +131,25 @@ test('the editor has no detectable accessibility violations', async ({ page }) =
     .analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
 });
+
+test('pages far out of view give their memory back and are drawn again on return', async ({
+  page,
+}) => {
+  const widths = Array.from({ length: 30 }, () => 600);
+  await openEditor(page, 'Fill & sign', 'fill-sign', await pagesOfWidth('long.pdf', ...widths));
+  const canvases = page.locator('.editor-page__canvas');
+  await expect(canvases).toHaveCount(30);
+  const first = canvases.first();
+  await expect.poll(() => first.evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(0);
+
+  await canvases.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => first.evaluate((c: HTMLCanvasElement) => c.width)).toBe(0);
+  await expect
+    .poll(() => canvases.last().evaluate((c: HTMLCanvasElement) => c.width))
+    .toBeGreaterThan(0);
+  // The page keeps its place on screen while its picture is freed.
+  expect((await first.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+
+  await first.scrollIntoViewIfNeeded();
+  await expect.poll(() => first.evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(0);
+});

@@ -54,14 +54,14 @@ export function EditorPage(props: Props) {
   useEffect(() => {
     const element = section.current;
     if (!element) return;
+    // Pages far from view give their memory back and are drawn again on return: a drawn page
+    // holds about 17 MB on a high-density screen, too much to keep for a long document.
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        const entry = entries[entries.length - 1];
+        if (entry) setVisible(entry.isIntersecting);
       },
-      { rootMargin: '800px' },
+      { rootMargin: '1200px 0px' },
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -71,19 +71,37 @@ export function EditorPage(props: Props) {
     const target = canvas.current;
     if (!visible || !target) return;
     let current = true;
+    const drawing = new AbortController();
     const scratch = document.createElement('canvas');
-    void renderPage(page.proxy, scratch, { cssWidth })
+    void renderPage(page.proxy, scratch, { cssWidth }, 0, drawing.signal)
       .then(() => {
         if (!current) return;
         target.width = scratch.width;
         target.height = scratch.height;
         target.getContext('2d')?.drawImage(scratch, 0, 0);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        scratch.width = 0;
+        scratch.height = 0;
+      });
     return () => {
       current = false;
+      drawing.abort();
     };
   }, [visible, page.proxy, cssWidth]);
+
+  // Out of view: free the drawn picture and what PDF.js keeps for the page (decoded images,
+  // fonts). The canvas is sized by its box, so nothing moves.
+  useEffect(() => {
+    if (visible) return;
+    const target = canvas.current;
+    if (target) {
+      target.width = 0;
+      target.height = 0;
+    }
+    page.proxy.cleanup();
+  }, [visible, page.proxy]);
 
   // The page's lines of text, read once, the first time Edit text is chosen.
   useEffect(() => {

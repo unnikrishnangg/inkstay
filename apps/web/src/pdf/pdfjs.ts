@@ -47,13 +47,15 @@ export async function openPdf(bytes: Uint8Array, password?: string): Promise<Ope
 
 /**
  * Draw a page onto a canvas, `cssWidth` CSS pixels wide (or at `scale` points-to-pixels),
- * sharp on high-density screens. Returns the canvas size in CSS pixels.
+ * sharp on high-density screens. Returns the canvas size in CSS pixels. Aborting `signal`
+ * cancels the drawing, and the promise rejects.
  */
 export async function renderPage(
   page: PDFPageProxy,
   canvas: HTMLCanvasElement,
   size: { cssWidth: number } | { scale: number; pixelRatio?: number },
   extraRotation = 0,
+  signal?: AbortSignal,
 ): Promise<{ width: number; height: number }> {
   const base = page.getViewport({ scale: 1, rotation: page.rotate + extraRotation });
   const scale = 'cssWidth' in size ? size.cssWidth / base.width : size.scale;
@@ -65,7 +67,9 @@ export async function renderPage(
   });
   canvas.width = Math.max(1, Math.floor(viewport.width));
   canvas.height = Math.max(1, Math.floor(viewport.height));
-  await page.render({ canvas, viewport }).promise;
+  const task = page.render({ canvas, viewport });
+  signal?.addEventListener('abort', () => task.cancel(), { once: true });
+  await task.promise;
   return { width: viewport.width / ratio, height: viewport.height / ratio };
 }
 
