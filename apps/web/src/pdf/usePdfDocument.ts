@@ -8,8 +8,9 @@ export type ViewState =
 
 /** Open a file for viewing, and close it again when the file changes or the view goes away. */
 export function usePdfDocument(file: File): ViewState {
-  const [view, setView] = useState<ViewState>({ state: 'loading' });
-
+  // Kept with the file it belongs to, so a newly chosen file shows 'loading', never the
+  // previous file's document (closed by then).
+  const [view, setView] = useState<{ file: File; view: ViewState } | null>(null);
   useEffect(() => {
     let opened: OpenedPdf | undefined;
     let current = true;
@@ -18,10 +19,10 @@ export function usePdfDocument(file: File): ViewState {
         const pdf = await openPdf(new Uint8Array(await file.arrayBuffer()));
         if (!current) return void pdf.close();
         opened = pdf;
-        setView({ state: 'ready', doc: pdf.doc });
+        setView({ file, view: { state: 'ready', doc: pdf.doc } });
       } catch (error) {
         console.error(error);
-        if (current) setView({ state: 'failed' });
+        if (current) setView({ file, view: { state: 'failed' } });
       }
     })();
     return () => {
@@ -29,6 +30,5 @@ export function usePdfDocument(file: File): ViewState {
       void opened?.close();
     };
   }, [file]);
-
-  return view;
+  return view?.file === file ? view.view : { state: 'loading' };
 }

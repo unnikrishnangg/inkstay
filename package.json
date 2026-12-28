@@ -2,7 +2,7 @@
   "name": "inkstay",
   "version": "0.0.0",
   "private": true,
-  "description": "Privacy-first PDF form filler and signer that runs entirely in your browser. Your file never gets uploaded.",
+  "description": "Privacy-first PDF toolbox that runs entirely in your browser: merge, split, compress, edit, fill, sign, redact and convert. Your file never gets uploaded.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.33.2",

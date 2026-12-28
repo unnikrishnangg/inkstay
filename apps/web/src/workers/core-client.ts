@@ -81,9 +81,18 @@ export async function bytesOf(file: File): Promise<ArrayBuffer> {
   return transfer(buffer, [buffer]);
 }
 
-/** Reads the file locally and inspects it in the worker. */
+/**
+ * Reads the file locally and inspects it in the worker. Never rejects: if the file can't be
+ * read, or the engine crashes or is stopped meanwhile, the result says so, so no screen is left
+ * waiting on "reading" forever.
+ */
 export async function inspectFile(file: File): Promise<InspectResult> {
-  return getCore().inspect(await bytesOf(file));
+  try {
+    return await getCore().inspect(await bytesOf(file));
+  } catch (error) {
+    console.error(error);
+    return { ok: false, reason: 'unexpected' };
+  }
 }
 
 /** Merges the files, in order, in the worker. */

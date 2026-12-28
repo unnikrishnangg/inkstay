@@ -1,7 +1,6 @@
 import type { FieldInfo, PdfSummary, TextReplacement } from '@inkstay/core';
 import { canUseStandardFont } from '@inkstay/core/text';
 import { useEffect, useRef, useState } from 'react';
-import { renderPage } from '../../pdf/pdfjs';
 import type { EditableRun } from '../../pdf/text';
 import { usePdfDocument } from '../../pdf/usePdfDocument';
 import { bytesOf, getCore } from '../../workers/core-client';
@@ -10,6 +9,7 @@ import { TextField } from '../shared/Choice';
 import { RunAction, pdfOutput, type RunOutcome } from '../shared/RunAction';
 import { outputName } from '../shared/outcome';
 import { textAsImage } from './drawing';
+import { findMarks, flattenRedactions } from './redaction';
 import { EditorPage, type PageInfo } from './EditorPage';
 import { TOOL_LABELS, toEditItem, type EditorItem, type ItemTool, type NewItem } from './model';
 import { SignatureDialog, type Signature } from './SignatureDialog';
@@ -98,8 +98,13 @@ export function PageEditor({ file, summary, mode }: Props) {
     if (mode === 'redact') return; // Fields on redacted pages are removed, not filled.
     let current = true;
     void (async () => {
-      const result = await getCore().readFields(await bytesOf(file));
-      if (current && result.ok) setFields(result.fields);
+      try {
+        const result = await getCore().readFields(await bytesOf(file));
+        if (current && result.ok) setFields(result.fields);
+      } catch (error) {
+        // The engine stopped; the page still works, without its fields to type into.
+        console.error(error);
+      }
     })();
     return () => {
       current = false;
@@ -116,12 +121,19 @@ export function PageEditor({ file, summary, mode }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(
-    () => () => {
-      if (signature) URL.revokeObjectURL(signature.url);
-    },
-    [signature],
-  );
+  // Pictures and signatures are shown from object URLs. Placed items keep using theirs after a
+  // new picture or signature is chosen, so they are all released together, when the editor
+  // closes.
+  const pictureUrls = useRef<string[]>([]);
+  function pictureUrl(blob: Blob): string {
+    const url = URL.createObjectURL(blob);
+    pictureUrls.current.push(url);
+    return url;
+  }
+  useEffect(() => {
+    const urls = pictureUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   function add(item: NewItem) {
     const id = nextId.current++;
@@ -240,7 +252,7 @@ export function PageEditor({ file, summary, mode }: Props) {
   }
 
   async function choosePicture(file: File) {
-    const url = URL.createObjectURL(file);
+    const url = pictureUrl(file);
     const image = new Image();
     image.src = url;
     await image.decode();
@@ -275,66 +287,11 @@ export function PageEditor({ file, summary, mode }: Props) {
     if (next === 'image' && !picture) picker.current?.click();
   }
 
-  /** Mark every place the text appears, using the positions PDF.js reports for the text. */
+  /** Mark every place the text appears. */
   async function findAndMark() {
     const wanted = query.trim().toLowerCase();
     if (!wanted) return;
-    const marks: NewItem[] = [];
-    // Measure text with the font PDF.js reports, so a box covers exactly the matching letters
-    // in proportional fonts; an average letter width misses the edges of the match.
-    const measure = document.createElement('canvas').getContext('2d');
-    for (const [index, info] of pages.entries()) {
-      const viewport = info.proxy.getViewport({ scale: 1, rotation: info.proxy.rotate });
-      const content = await info.proxy.getTextContent();
-      for (const entry of content.items) {
-        if (!('str' in entry) || !entry.str) continue;
-        const text = entry.str.toLowerCase();
-        const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = entry.transform as number[];
-        const run = Math.hypot(a, b) || 1;
-        const [dx, dy] = [a / run, b / run];
-        const [nx, ny] = [-dy, dx];
-        const lineHeight = Math.hypot(c, d) || entry.height || 10;
-        const family = content.styles[entry.fontName]?.fontFamily ?? 'sans-serif';
-        if (measure) measure.font = `100px ${family}`;
-        const widthOf = (part: string) => measure?.measureText(part).width ?? part.length;
-        const whole = widthOf(entry.str) || 1;
-        // A safety margin: better to cover a little more than to leave an edge showing.
-        const pad = lineHeight * 0.25;
-        for (
-          let at = text.indexOf(wanted);
-          at !== -1;
-          at = text.indexOf(wanted, at + wanted.length)
-        ) {
-          const start = (widthOf(entry.str.slice(0, at)) / whole) * entry.width - pad;
-          const length =
-            (widthOf(entry.str.slice(at, at + wanted.length)) / whole) * entry.width + 2 * pad;
-          const corners = [
-            [start, -0.3 * lineHeight],
-            [start + length, -0.3 * lineHeight],
-            [start + length, 1.05 * lineHeight],
-            [start, 1.05 * lineHeight],
-          ].map(
-            ([along = 0, up = 0]) =>
-              viewport.convertToViewportPoint(
-                e + dx * along + nx * up,
-                f + dy * along + ny * up,
-              ) as number[],
-          );
-          const xs = corners.map((p) => p[0] ?? 0);
-          const ys = corners.map((p) => p[1] ?? 0);
-          const top = Math.min(...ys);
-          const bottom = Math.max(...ys);
-          marks.push({
-            page: index,
-            kind: 'redact',
-            x: Math.min(...xs),
-            y: info.height - bottom,
-            width: Math.max(...xs) - Math.min(...xs),
-            height: bottom - top,
-          });
-        }
-      }
-    }
+    const marks = await findMarks(pages, wanted);
     setItems((all) => [
       ...all,
       ...marks.map((m) => ({ ...m, id: nextId.current++ }) as EditorItem),
@@ -347,41 +304,7 @@ export function PageEditor({ file, summary, mode }: Props) {
   }
 
   async function saveRedacted(): Promise<RunOutcome> {
-    const byPage = new Map<number, EditorItem[]>();
-    for (const item of items) {
-      if (item.kind === 'redact') byPage.set(item.page, [...(byPage.get(item.page) ?? []), item]);
-    }
-    const flattened = [];
-    for (const [index, boxes] of byPage) {
-      const info = pages[index];
-      if (!info) continue;
-      // About 200 dpi, capped so the canvas stays within what phones can draw.
-      const scale = Math.min(200 / 72, Math.sqrt(16_000_000 / (info.width * info.height)));
-      const canvas = document.createElement('canvas');
-      await renderPage(info.proxy, canvas, { scale });
-      const context = canvas.getContext('2d');
-      if (!context) continue;
-      const sx = canvas.width / info.width;
-      const sy = canvas.height / info.height;
-      context.fillStyle = '#000000';
-      for (const box of boxes) {
-        context.fillRect(
-          box.x * sx,
-          (info.height - box.y - box.height) * sy,
-          box.width * sx,
-          box.height * sy,
-        );
-      }
-      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
-      if (!blob) continue;
-      flattened.push({
-        page: index,
-        image: new Uint8Array(await blob.arrayBuffer()),
-        format: 'jpeg' as const,
-        width: info.width,
-        height: info.height,
-      });
-    }
+    const flattened = await flattenRedactions(pages, items);
     const result = await getCore().redact(await bytesOf(file), flattened, {
       removeHiddenInformation: scrub,
     });
@@ -634,7 +557,7 @@ export function PageEditor({ file, summary, mode }: Props) {
         open={signing !== null}
         onClose={() => setSigning(null)}
         onSign={(sig) => {
-          const url = URL.createObjectURL(
+          const url = pictureUrl(
             new Blob([sig.png as Uint8Array<ArrayBuffer>], { type: 'image/png' }),
           );
           const ready = { ...sig, url };

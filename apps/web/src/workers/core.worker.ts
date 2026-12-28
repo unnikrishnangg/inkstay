@@ -18,7 +18,6 @@ import {
   type PagePicture,
   type PaperSize,
   type SheetLayout,
-  applyEdits,
   editPdf,
   readFormFields,
   redactPages,
@@ -345,9 +344,6 @@ const api = {
       return failure(error);
     }
   },
-
-  applyEdits: (buffer: ArrayBuffer, request: EditRequest) =>
-    runTool(() => applyEdits(bytes(buffer), request)),
 
   async editPdf(buffer: ArrayBuffer, request: EditRequest): Promise<EditToolResult> {
     try {

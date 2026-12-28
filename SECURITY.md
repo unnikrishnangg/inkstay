@@ -22,4 +22,5 @@ unless you'd rather stay anonymous.
 
 ## Supported versions
 
-Only the latest release and the live demo get security fixes.
+Inkstay has no numbered releases yet. Fixes go to the `main` branch and the live site, so
+only those are supported.
