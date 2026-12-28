@@ -1,8 +1,25 @@
 import react from '@vitejs/plugin-react';
 import { createRequire } from 'node:module';
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import {
+  CATALOG,
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  MISSING_TITLE,
+  PRIVACY_DESCRIPTION,
+  PRIVACY_TITLE,
+  SITE_NAME,
+  TOOL_GROUPS,
+  toolDescription,
+  toolTitle,
+} from './src/tools/catalog.ts';
+
+/** Served from the site root; self-hosters can serve it under a path with BASE_PATH. */
+const BASE = process.env.BASE_PATH ?? '/';
+/** The site's public address, for the links search engines and link previews keep. */
+const SITE_URL = (process.env.SITE_URL ?? 'https://inkstay.pages.dev').replace(/\/$/, '');
 
 /**
  * The privacy promise, enforced by the browser (docs/adr/0005).
@@ -92,6 +109,176 @@ function contentSecurityPolicy(): Plugin {
         injectTo: 'head-prepend',
       },
     ],
+  };
+}
+
+const escapeHtml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+interface SitePage {
+  readonly file: string;
+  /** Below BASE; undefined for the not-found page, which search engines shouldn't keep. */
+  readonly path: string | undefined;
+  readonly title: string;
+  readonly description: string;
+  /** Shown until the app starts, and read by crawlers that don't run JavaScript. */
+  readonly body: string;
+  readonly structuredData?: object;
+}
+
+function sitePageList(): SitePage[] {
+  const homeList = CATALOG.map(
+    (tool) =>
+      `<li><a href="${BASE}${tool.id}">${escapeHtml(tool.name)}</a>: ${escapeHtml(tool.summary)}</li>`,
+  ).join('');
+  const groupName = (id: string) => TOOL_GROUPS.find((group) => group.id === id)?.name ?? '';
+  return [
+    {
+      file: 'index.html',
+      path: '',
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      body:
+        '<h1>PDF tools that never upload your file.</h1>' +
+        `<p>${escapeHtml(HOME_DESCRIPTION)}</p><ul>${homeList}</ul>` +
+        `<p><a href="${BASE}privacy">Privacy</a></p>`,
+      structuredData: {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: SITE_NAME,
+        url: `${SITE_URL}${BASE}`,
+        description: HOME_DESCRIPTION,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any',
+        browserRequirements: 'Requires JavaScript',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+    },
+    ...CATALOG.map((tool) => ({
+      file: `${tool.id}.html`,
+      path: tool.id,
+      title: toolTitle(tool),
+      description: toolDescription(tool),
+      body:
+        `<p><a href="${BASE}">${SITE_NAME}</a>, ${escapeHtml(groupName(tool.group))}</p>` +
+        `<h1>${escapeHtml(tool.name)}</h1><p>${escapeHtml(tool.summary)}</p>` +
+        '<p>This tool works inside your browser, so your file is never uploaded.</p>',
+    })),
+    {
+      file: 'privacy.html',
+      path: 'privacy',
+      title: PRIVACY_TITLE,
+      description: PRIVACY_DESCRIPTION,
+      body: `<h1>Privacy</h1><p>${escapeHtml(PRIVACY_DESCRIPTION)}</p>`,
+    },
+    {
+      file: '404.html',
+      path: undefined,
+      title: MISSING_TITLE,
+      description: HOME_DESCRIPTION,
+      body: `<h1>Page not found</h1><p><a href="${BASE}">See all the tools</a></p>`,
+    },
+  ];
+}
+
+function renderPage(template: string, page: SitePage): string {
+  const url = page.path === undefined ? undefined : `${SITE_URL}${BASE}${page.path}`;
+  const title = escapeHtml(page.title);
+  const description = escapeHtml(page.description);
+  const head = [
+    url ? `<link rel="canonical" href="${url}" />` : '<meta name="robots" content="noindex" />',
+    '<meta property="og:type" content="website" />',
+    `<meta property="og:site_name" content="${SITE_NAME}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    url ? `<meta property="og:url" content="${url}" />` : '',
+    `<meta property="og:image" content="${SITE_URL}${BASE}og.png" />`,
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="Inkstay: PDF tools that never upload your file." />',
+    '<meta name="twitter:card" content="summary_large_image" />',
+    // A data block, never run: the CSP and Trusted Types only govern scripts.
+    page.structuredData
+      ? `<script type="application/ld+json">${JSON.stringify(page.structuredData).replace(/</g, '\\u003c')}</script>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n    ');
+  const replace = (html: string, pattern: RegExp, value: string) => {
+    if (!pattern.test(html)) throw new Error(`index.html has no match for ${String(pattern)}`);
+    return html.replace(pattern, () => value);
+  };
+  let html = template;
+  html = replace(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  html = replace(
+    html,
+    /<meta\s+name="description"[^>]*>/,
+    `<meta name="description" content="${description}" />`,
+  );
+  html = replace(html, /<\/head>/, `  ${head}\n  </head>`);
+  html = replace(
+    html,
+    /<div id="root"><\/div>/,
+    `<div id="root"><main class="prerender">${page.body}</main></div>`,
+  );
+  return html;
+}
+
+/**
+ * A real HTML page for the home page, every tool and the privacy page, each with its own title,
+ * description and link preview, so search engines can list them; a 404 page; and the sitemap
+ * and robots.txt that point crawlers at them. The app takes over each page when it starts.
+ */
+function sitePages(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'inkstay:site-pages',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    // The preview answers like Cloudflare Pages: "/merge" is merge.html, and an address with no
+    // file behind it gets 404.html with a 404 status, so the browser tests see the real thing.
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = decodeURIComponent((request.url ?? '/').split('?')[0] ?? '/');
+        const below = path.startsWith(BASE) ? path.slice(BASE.length) : path.slice(1);
+        const isFile = (name: string) => {
+          const file = join(outDir, name);
+          return existsSync(file) && statSync(file).isFile();
+        };
+        if (below === '' || isFile(below)) return next();
+        if (isFile(`${below}.html`)) {
+          request.url = `${BASE}${below}.html`;
+          return next();
+        }
+        response.statusCode = 404;
+        response.setHeader('Content-Type', 'text/html');
+        response.end(readFileSync(join(outDir, '404.html')));
+      });
+    },
+    writeBundle() {
+      const template = readFileSync(join(outDir, 'index.html'), 'utf8');
+      const pages = sitePageList();
+      for (const page of pages) writeFileSync(join(outDir, page.file), renderPage(template, page));
+      const urls = pages
+        .filter((page) => page.path !== undefined)
+        .map((page) => `  <url><loc>${SITE_URL}${BASE}${page.path ?? ''}</loc></url>`);
+      writeFileSync(
+        join(outDir, 'sitemap.xml'),
+        [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          ...urls,
+          '</urlset>',
+          '',
+        ].join('\n'),
+      );
+      writeFileSync(
+        join(outDir, 'robots.txt'),
+        `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}${BASE}sitemap.xml\n`,
+      );
+    },
   };
 }
 
@@ -190,12 +377,12 @@ function localAssets(sets: readonly AssetSet[]): Plugin {
 }
 
 export default defineConfig({
-  // Served from the site root; self-hosters can serve it under a path with BASE_PATH.
-  base: process.env.BASE_PATH ?? '/',
+  base: BASE,
   plugins: [
     react(),
     contentSecurityPolicy(),
     hostHeaders(),
+    sitePages(),
     localAssets([pdfjsFiles(), tesseractFiles()]),
   ],
   worker: { format: 'es' },

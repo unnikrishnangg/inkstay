@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { HOME_HREF } from '../router';
+import { HOME_TITLE, PRIVACY_TITLE } from '../tools/catalog';
 import { Icon } from './Icon';
 
 const REPOSITORY = 'https://github.com/unnikrishnangg/inkstay';
@@ -12,17 +14,17 @@ export function PrivacyPage() {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    document.title = 'Privacy: Inkstay';
+    document.title = PRIVACY_TITLE;
     heading.current?.focus();
     return () => {
-      document.title = 'Inkstay: PDF tools that never upload your file';
+      document.title = HOME_TITLE;
     };
   }, []);
 
   return (
     <article className="prose" aria-labelledby="privacy-title">
       <div className="tool__crumbs">
-        <a className="tool__back" href="#/">
+        <a className="tool__back" href={HOME_HREF}>
           <Icon name="back" size={16} />
           All tools
         </a>
@@ -52,8 +54,7 @@ export function PrivacyPage() {
       <h2>No tracking</h2>
       <p>
         There are no accounts, cookies, analytics, adverts or third-party scripts. Inkstay does not
-        know who you are or which tools you use. The part of the address after the # mark, which
-        names the tool you opened, never leaves your browser.
+        know who you are, and collects nothing about what you do.
       </p>
 
       <h2>What stays on your device</h2>
@@ -68,8 +69,9 @@ export function PrivacyPage() {
       <h2>The website host</h2>
       <p>
         The site is served by Cloudflare Pages. Like any website host, Cloudflare receives the usual
-        details needed to deliver pages to you, such as your IP address and browser type. It never
-        receives your files. Cloudflare explains how it handles this in its{' '}
+        details needed to deliver pages to you, such as your IP address, your browser type and which
+        pages and parts of the app were loaded (for example, the Merge page). It never receives your
+        files or anything in them. Cloudflare explains how it handles this in its{' '}
         <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
       </p>
 

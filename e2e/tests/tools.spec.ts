@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { formWithField, pagesOfWidth, type FilePayload } from '../support/pdfs';
 
 async function openTool(page: Page, name: string, hash: string) {
-  await page.goto(`/#/${hash}`);
+  await page.goto(`/${hash}`);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
@@ -241,10 +241,10 @@ test('pages fit a phone screen without sideways scrolling', async ({ browser }) 
     hasTouch: true,
   });
   const page = await context.newPage();
-  for (const hash of ['', '#/merge', '#/compress', '#/fill-sign', '#/compare', '#/scan']) {
+  for (const hash of ['', 'merge', 'compress', 'fill-sign', 'compare', 'scan']) {
     await page.goto(`/${hash}`);
     await expect(page.locator('h1')).toBeVisible();
-    if (hash === '#/compress' || hash === '#/fill-sign') {
+    if (hash === 'compress' || hash === 'fill-sign') {
       await page
         .getByLabel('Choose a PDF')
         .setInputFiles([await pagesOfWidth('phone.pdf', 400, 600)]);
@@ -264,7 +264,7 @@ test('every tool on the home page opens a working page', async ({ page }) => {
   const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
   expect(hrefs.length).toBeGreaterThanOrEqual(33);
   for (const href of hrefs) {
-    await page.goto(`/${href}`);
+    await page.goto(href);
     await expect(page.locator('.tool')).toBeVisible();
     await expect(page.getByText(/This tool is coming/)).toHaveCount(0);
   }

@@ -19,7 +19,7 @@ test('make a scanned page searchable, with nothing fetched from other sites', as
     if (request.method() !== 'GET') offOrigin.push(`${request.method()} ${url.href}`);
   });
 
-  await page.goto('/#/ocr');
+  await page.goto('/ocr');
   // A "scan": a picture of text, with no text layer.
   const png = await page.evaluate(() => {
     const canvas = document.createElement('canvas');

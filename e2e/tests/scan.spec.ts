@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 test('scan two pages with the camera and make a PDF', async ({ page, context }) => {
   await context.grantPermissions(['camera']);
-  await page.goto('/#/scan');
+  await page.goto('/scan');
   await page.getByRole('button', { name: 'Start the camera' }).click();
   await expect(page.getByLabel('Camera preview')).toBeVisible();
   // Wait for the first video frame.

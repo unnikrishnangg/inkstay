@@ -1,4 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
+import { HOME_HREF } from '../router';
+import { HOME_TITLE, toolTitle } from '../tools/catalog';
 import { groupOf, type ToolInfo } from '../tools/registry';
 import { Icon, ToolIcon } from './Icon';
 
@@ -8,18 +10,18 @@ export function ToolPage({ tool }: { readonly tool: ToolInfo }) {
   const Tool = tool.page;
 
   useEffect(() => {
-    document.title = `${tool.name}: Inkstay`;
+    document.title = toolTitle(tool);
     // Move focus to the new page's title, so screen readers announce where the user is.
     heading.current?.focus();
     return () => {
-      document.title = 'Inkstay: PDF tools that never upload your file';
+      document.title = HOME_TITLE;
     };
   }, [tool]);
 
   return (
     <section className="tool" data-group={tool.group} aria-labelledby="tool-title">
       <div className="tool__crumbs">
-        <a className="tool__back" href="#/">
+        <a className="tool__back" href={HOME_HREF}>
           <Icon name="back" size={16} />
           All tools
         </a>

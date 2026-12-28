@@ -24,3 +24,6 @@ test-results/
 
 # Wrangler local state
 .wrangler/
+
+# TypeScript build caches
+*.tsbuildinfo

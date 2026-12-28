@@ -24,7 +24,7 @@ async function letter(context: BrowserContext): Promise<FilePayload> {
 }
 
 async function openEditor(page: Page, file: FilePayload) {
-  await page.goto('/#/annotate');
+  await page.goto('/annotate');
   await page.getByLabel('Choose a PDF').setInputFiles([file]);
   await expect(page.locator('.editor-page')).not.toHaveCount(0);
   await page.getByRole('button', { name: 'Edit text', exact: true }).click();
@@ -44,7 +44,7 @@ async function wordsOf(page: Page, download: Download): Promise<string> {
     mimeType: 'application/pdf',
     buffer: await readFile(await download.path()),
   };
-  await page.goto('/#/pdf-to-text');
+  await page.goto('/pdf-to-text');
   await page.getByLabel('Choose a PDF').setInputFiles([file]);
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save as text' }).click();

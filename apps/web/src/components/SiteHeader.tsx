@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { toolHref } from '../router';
+import { HOME_HREF, toolHref } from '../router';
 import { findTool, QUICK_TOOLS, TOOL_GROUPS, toolsInGroup } from '../tools/registry';
 import { Icon, ToolIcon } from './Icon';
 
@@ -13,7 +13,7 @@ export function SiteHeader({ currentTool }: { readonly currentTool: string | und
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <a className="wordmark" href="#/">
+        <a className="wordmark" href={HOME_HREF}>
           Inkstay
         </a>
 

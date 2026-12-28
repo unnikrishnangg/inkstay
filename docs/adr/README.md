@@ -19,6 +19,7 @@ a new record, rather than by editing the old one.
 | [0011](0011-conversion-and-page-tools.md)   | Word export, greyscale and page pictures         | Accepted                   |
 | [0012](0012-editing-existing-text.md)       | Editing the words already on a page              | Accepted                   |
 | [0013](0013-hostile-files.md)               | Hostile files: scripts out, Stop, Trusted Types  | Accepted                   |
+| [0014](0014-a-page-per-tool.md)             | A real page per tool, for search                 | Accepted                   |
 
 New record: copy the format of an existing one (Context → Decision → Consequences), number
 it next, and add it to this table in the same PR as the change it describes.

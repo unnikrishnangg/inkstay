@@ -13,7 +13,7 @@ async function contract(name: string, lines: string[][]): Promise<FilePayload> {
 }
 
 test('compare finds changed words, unchanged pages and added pages', async ({ page }) => {
-  await page.goto('/#/compare');
+  await page.goto('/compare');
   const pickers = page.getByLabel('Choose a PDF');
   await pickers
     .nth(0)
@@ -46,7 +46,7 @@ test('compare finds changed words, unchanged pages and added pages', async ({ pa
 
 test('identical files have no differences', async ({ page }) => {
   const file = await contract('same.pdf', [['Exactly the same.']]);
-  await page.goto('/#/compare');
+  await page.goto('/compare');
   await page.getByLabel('Choose a PDF').nth(0).setInputFiles([file]);
   await page.getByLabel('Choose a PDF').setInputFiles([{ ...file, name: 'same-copy.pdf' }]);
   await page.getByRole('button', { name: 'Compare' }).click();

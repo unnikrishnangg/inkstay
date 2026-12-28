@@ -10,7 +10,7 @@ async function openMerge(page: Page) {
     .locator('.tiles')
     .getByRole('link', { name: /^Merge/ })
     .click();
-  await expect(page).toHaveURL(/#\/merge$/);
+  await expect(page).toHaveURL(/\/merge$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Merge' })).toBeFocused();
 }
 
@@ -120,9 +120,9 @@ test('in-page links on a tool page keep you on the tool', async ({ page }) => {
 });
 
 test('opening the tool directly by its address works', async ({ page }) => {
-  await page.goto('/#/merge');
+  await page.goto('/merge');
   await expect(page.getByRole('heading', { level: 1, name: 'Merge' })).toBeVisible();
-  await expect(page).toHaveTitle('Merge: Inkstay');
+  await expect(page).toHaveTitle('Merge PDF, free and without uploading | Inkstay');
 });
 
 test('merge page has no detectable accessibility violations', async ({ page }) => {

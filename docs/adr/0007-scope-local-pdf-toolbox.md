@@ -32,7 +32,7 @@ browser tab. A tool that can't run locally isn't built: there is no "send it to 
 **Update (2026-12-22):** the app now groups tools by the job people come for, in five groups:
 Organise, Sign & edit (fill & sign, edit & annotate, watermark, page numbers, flatten), Convert
 (images ↔ PDF, scan), Optimise (compress, repair, OCR, document properties) and Security (protect,
-unlock, redact, compare). All of them shipped; the grouping lives in `apps/web/src/tools/registry.ts`.
+unlock, redact, compare). All of them shipped; the grouping lives in `apps/web/src/tools/catalog.ts`.
 
 **Out of scope**, and stated in the README:
 

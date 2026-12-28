@@ -138,8 +138,8 @@ test('the privacy page opens from the footer and matches what the site does', as
 }) => {
   await page.goto('/');
   await page.locator('.site-footer').getByRole('link', { name: 'Privacy' }).click();
-  await expect(page).toHaveURL(/#\/privacy$/);
-  await expect(page).toHaveTitle('Privacy: Inkstay');
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page).toHaveTitle('Privacy | Inkstay');
   const title = page.getByRole('heading', { level: 1, name: 'Privacy' });
   await expect(title).toBeFocused();
   for (const name of [
@@ -160,4 +160,57 @@ test('the privacy page opens from the footer and matches what the site does', as
 
   await page.getByRole('link', { name: 'All tools' }).first().click();
   await expect(page.locator('.tiles').getByRole('link')).toHaveCount(33);
+});
+
+test('each tool has its own page for search engines, with its own title and preview', async ({
+  page,
+  request,
+}) => {
+  // The HTML as a crawler gets it, before any JavaScript runs.
+  const response = await request.get('/merge');
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('<title>Merge PDF, free and without uploading | Inkstay</title>');
+  expect(html).toMatch(/<link rel="canonical" href="https:\/\/[^"]+\/merge"/);
+  expect(html).toContain('property="og:image"');
+  expect(html).toContain('<h1>Merge</h1>');
+
+  // The app takes over that page in place.
+  await page.goto('/merge');
+  await expect(page.getByRole('heading', { level: 1, name: 'Merge' })).toBeVisible();
+  await expect(page).toHaveTitle('Merge PDF, free and without uploading | Inkstay');
+
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap.match(/<url>/g)).toHaveLength(35);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: ');
+  const share = await request.get('/og.png');
+  expect(share.headers()['content-type']).toBe('image/png');
+});
+
+test('old #/ links still open the right page', async ({ page }) => {
+  await page.goto('/#/compress');
+  await expect(page).toHaveURL(/\/compress$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Compress' })).toBeVisible();
+});
+
+test('an address that is not a page says so, with a real 404', async ({ page, request }) => {
+  expect((await request.get('/no-such-tool')).status()).toBe(404);
+  expect((await request.get('/.env')).status()).toBe(404);
+  await page.goto('/no-such-tool');
+  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+  await page.getByRole('link', { name: 'See all the tools' }).click();
+  await expect(page.locator('.tiles').getByRole('link')).toHaveCount(33);
+});
+
+test('moving between pages keeps the chosen file and works with Back', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .locator('.tiles')
+    .getByRole('link', { name: /^Split/ })
+    .click();
+  await expect(page).toHaveURL(/\/split$/);
+  await page.goBack();
+  await expect(page.locator('.tiles')).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', { level: 1, name: 'Split' })).toBeVisible();
 });

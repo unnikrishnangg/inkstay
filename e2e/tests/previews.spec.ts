@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { pagesOfWidth, type FilePayload } from '../support/pdfs';
 
 async function openTool(page: Page, name: string, hash: string) {
-  await page.goto(`/#/${hash}`);
+  await page.goto(`/${hash}`);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 

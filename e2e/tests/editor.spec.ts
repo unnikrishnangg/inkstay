@@ -20,7 +20,7 @@ async function application(name = 'application.pdf'): Promise<FilePayload> {
 }
 
 async function openEditor(page: Page, name: string, hash: string, file: FilePayload) {
-  await page.goto(`/#/${hash}`);
+  await page.goto(`/${hash}`);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await page.getByLabel('Choose a PDF').setInputFiles([file]);
   await expect(page.locator('.editor-page')).not.toHaveCount(0);
