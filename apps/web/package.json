@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",
-    "@fontsource/mrs-saint-delafield": "^5.3.1",
+    "@fontsource/mrs-saint-delafield": "^6.0.0",
     "@inkstay/core": "workspace:*",
     "@neslinesli93/qpdf-wasm": "0.3.1",
     "@tesseract.js-data/ben": "^1.0.0",
