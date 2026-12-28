@@ -43,6 +43,14 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
 /** In the order the home page shows them: the jobs people come for most often first. */
 export const TOOLS: readonly ToolInfo[] = [
   {
+    id: 'annotate',
+    name: 'Edit & annotate',
+    summary: 'Change the words on a page, or add text, highlights, boxes and pictures.',
+    group: 'edit',
+    takesPdf: true,
+    page: lazy(() => import('./annotate/AnnotateTool')),
+  },
+  {
     id: 'fill-sign',
     name: 'Fill & sign',
     summary: 'Fill in forms, add ticks, dates and your signature.',
@@ -81,14 +89,6 @@ export const TOOLS: readonly ToolInfo[] = [
     group: 'organise',
     takesPdf: true,
     page: lazy(() => import('./split/SplitTool')),
-  },
-  {
-    id: 'annotate',
-    name: 'Edit & annotate',
-    summary: 'Change the words on a page, or add text, highlights, boxes and pictures.',
-    group: 'edit',
-    takesPdf: true,
-    page: lazy(() => import('./annotate/AnnotateTool')),
   },
   {
     id: 'protect',

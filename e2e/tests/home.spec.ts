@@ -12,6 +12,9 @@ test('home page explains the promise and lists the tools', async ({ page }) => {
   const tiles = page.locator('.tiles');
   await expect(tiles.getByRole('link')).toHaveCount(33);
   await expect(tiles.getByRole('link', { name: /^Merge/ })).toBeVisible();
+  // Editing comes first: it's the job people most often come for.
+  await expect(tiles.getByRole('link').nth(0)).toHaveAccessibleName(/^Edit & annotate/);
+  await expect(tiles.getByRole('link').nth(1)).toHaveAccessibleName(/^Fill & sign/);
 
   // Filtering by job narrows the list, and says what the group is for.
   await page.getByRole('button', { name: 'Organise' }).click();
