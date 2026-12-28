@@ -36,6 +36,9 @@ your tax form, lease or medical paperwork to, because there's no server at all.
   (IndexedDB), and each one can be removed with its Forget button. They aren't encrypted at rest,
   so anyone with access to your browser profile could read them.
 
+The full plain-language [privacy page](https://inkstay.pages.dev/#/privacy) is on the site, and
+it also covers what the website host sees.
+
 ## Tools
 
 ![The Inkstay home page: every tool grouped by job, with a filter for each group.](docs/images/home.png)

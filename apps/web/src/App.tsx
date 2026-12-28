@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { FileDrop } from './components/FileDrop';
+import { PrivacyPage } from './components/PrivacyPage';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
 import { ToolDirectory } from './components/ToolDirectory';
@@ -10,7 +11,7 @@ import { findTool } from './tools/registry';
 export function App() {
   const route = useRoute();
   const tool = route.page === 'tool' ? findTool(route.toolId) : undefined;
-  const pageKey = tool?.id ?? 'home';
+  const pageKey = tool?.id ?? route.page;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -18,13 +19,21 @@ export function App() {
 
   return (
     <>
-      <a className="skip-link" href={tool ? '#tool-title' : '#tools'}>
-        {tool ? 'Skip to tool' : 'Skip to tools'}
-      </a>
+      {route.page === 'privacy' ? (
+        <a className="skip-link" href="#privacy-title">
+          Skip to content
+        </a>
+      ) : (
+        <a className="skip-link" href={tool ? '#tool-title' : '#tools'}>
+          {tool ? 'Skip to tool' : 'Skip to tools'}
+        </a>
+      )}
       <SiteHeader currentTool={tool?.id} />
 
       <main className="page">
-        {tool ? (
+        {route.page === 'privacy' ? (
+          <PrivacyPage />
+        ) : tool ? (
           // Keyed by tool, so moving between tools starts each one fresh.
           <ToolPage key={tool.id} tool={tool} />
         ) : (

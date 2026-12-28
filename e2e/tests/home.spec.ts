@@ -131,3 +131,33 @@ function fact(scope: Locator, term: string): Locator {
     .filter({ has: scope.page().getByText(term, { exact: true }) })
     .locator('dd');
 }
+
+test('the privacy page opens from the footer and matches what the site does', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.locator('.site-footer').getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL(/#\/privacy$/);
+  await expect(page).toHaveTitle('Privacy: Inkstay');
+  const title = page.getByRole('heading', { level: 1, name: 'Privacy' });
+  await expect(title).toBeFocused();
+  for (const name of [
+    'Your files',
+    'No tracking',
+    'What stays on your device',
+    'The website host',
+  ]) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
+  // The page promises no cookies: hold it to that.
+  expect(await context.cookies()).toEqual([]);
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  await page.getByRole('link', { name: 'All tools' }).first().click();
+  await expect(page.locator('.tiles').getByRole('link')).toHaveCount(33);
+});

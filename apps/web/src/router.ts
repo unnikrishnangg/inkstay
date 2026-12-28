@@ -4,11 +4,17 @@ import { useSyncExternalStore } from 'react';
  * Hash-based routes ("#/merge") work on any static host without server rewrites.
  * Plain in-page anchors ("#tools", "#check") are not routes: they stay on the home page.
  */
-export type Route = { readonly page: 'home' } | { readonly page: 'tool'; readonly toolId: string };
+export type Route =
+  | { readonly page: 'home' }
+  | { readonly page: 'privacy' }
+  | { readonly page: 'tool'; readonly toolId: string };
+
+export const PRIVACY_HREF = '#/privacy';
 
 export function parseRoute(hash: string): Route {
   if (!hash.startsWith('#/')) return { page: 'home' };
   const toolId = hash.slice(2).split(/[/?#]/)[0] ?? '';
+  if (toolId === 'privacy') return { page: 'privacy' };
   return toolId ? { page: 'tool', toolId } : { page: 'home' };
 }
 

@@ -1,4 +1,4 @@
-import { toolHref } from '../router';
+import { PRIVACY_HREF, toolHref } from '../router';
 import { TOOL_GROUPS, toolsInGroup } from '../tools/registry';
 import { CheckItYourself } from './CheckItYourself';
 
@@ -26,7 +26,7 @@ export function SiteFooter() {
         </nav>
         <p className="colophon">
           Inkstay is free and open source under the MIT licence.{' '}
-          <a href={REPOSITORY}>Read the code on GitHub</a>.
+          <a href={REPOSITORY}>Read the code on GitHub</a>. <a href={PRIVACY_HREF}>Privacy</a>.
         </p>
       </div>
     </footer>

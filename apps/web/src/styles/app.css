@@ -764,6 +764,47 @@ a:hover {
   }
 }
 
+/* ---------- Plain pages (privacy) ---------- */
+
+.page > .prose {
+  width: min(100% - 2 * var(--space-5), var(--measure) + 6rem);
+  margin-inline: auto;
+  padding-block: var(--space-5) var(--space-8);
+}
+
+.prose__title {
+  margin-top: var(--space-6);
+  font-size: 2.5rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.prose__lede {
+  margin-top: var(--space-3);
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.prose h2 {
+  margin-top: var(--space-6);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.prose p {
+  margin-top: var(--space-3);
+  line-height: 1.6;
+}
+
+.prose__updated {
+  margin-top: var(--space-6);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
 /* ---------- Tool pages ---------- */
 
 .tool {
@@ -1504,6 +1545,10 @@ a:hover {
   .page > section,
   .site-footer__inner {
     width: min(100% - 2 * var(--space-4), var(--page));
+  }
+
+  .page > .prose {
+    width: min(100% - 2 * var(--space-4), var(--measure) + 6rem);
   }
 
   .site-header__inner {
